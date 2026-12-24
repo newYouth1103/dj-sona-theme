@@ -1,25 +1,27 @@
 # dj-sona-theme
 
-DJ Sona inspired three-form UI theme suite for Antigravity, with matched acoustic SVG backgrounds and optional reactive companion FX scripts.
+DJ Sona inspired four-form UI theme suite for Antigravity, with matched acoustic SVG backgrounds and optional reactive companion FX scripts.
 
 ## Included Forms
 
 - **Kinetic** (`themes/dj-sona-kinetic.json`) — Electric cyan / blue palette with crisp agile motion
 - **Concussive** (`themes/dj-sona-concussive.json`) — Warm crimson / amber bassline palette with deep resonance
 - **Ethereal** (`themes/dj-sona-ethereal.json`) — Twilight violet / rose ambient palette with drifting swell
+- **Prism** (`themes/dj-sona-prism.json`) — Velvet rose-magenta / indigo / frost-cyan palette with undulating vertical wave light curtains and 3-level rhythm intensity (Focus / Office [default] / Stage)
 
 ## Repository Structure
 
 ```text
 dj-sona-theme/
 ├── plugin.json                # Antigravity theme plugin manifest
-├── themes/                    # Three DJ Sona theme definitions
+├── themes/                    # Four DJ Sona theme definitions
 │   ├── dj-sona-kinetic.json
 │   ├── dj-sona-concussive.json
-│   └── dj-sona-ethereal.json
+│   ├── dj-sona-ethereal.json
+│   └── dj-sona-prism.json
 ├── assets/                    # Matched Home & Chat SVG wallpapers
 └── companion/                 # Optional reactive UI FX & auto-injector
-    ├── dj-sona-fx.js          # Reactive ambient canvas, form switcher, sound & HUD
+    ├── dj-sona-fx.js          # Reactive ambient canvas, 4-form switcher, 3-level intensity gear, sound & HUD
     ├── dj-sona-watcher.mjs    # DevToolsActivePort watcher & auto-injector
     ├── start-dj-sona.vbs      # Silent Windows background launcher
     └── enable-debug-port.ps1  # Adds --remote-debugging-port=0 to Antigravity shortcuts
@@ -38,7 +40,7 @@ Restart or reload Antigravity and select one of the **DJ Sona** themes.
 
 ### 2. Optional Reactive Companion FX (Windows)
 
-The `companion/` scripts provide live ambient aura waves, a bottom-right 3-form quick switcher, optional Web Audio synth chimes (off by default), and a floating HUD.
+The `companion/` scripts provide live ambient aura waves (plus 3-layer vertical wave light curtains and rhythmic equalizer arcs on **Prism**), a bottom-right 4-form quick switcher, a **3-level ambient intensity gear** (`极简专注 Focus` / `办公低调 Office [default]` / `舞台模式 Stage`) accessible from both the dock equalizer icon and HUD console, optional Web Audio synth chimes (off by default), and a floating HUD.
 
 1. Enable remote debugging on your Antigravity shortcut (one-time):
    ```powershell

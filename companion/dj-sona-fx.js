@@ -1,7 +1,7 @@
 // DJ Sona Reactive Theme FX — Complete edition:
-// 1. Distinct physics feel per form (Kinetic / Concussive / Ethereal)
-// 2. Live output-state breathing beat lamp inside the 3-dot switcher
-// 3. Subtle 1px acoustic string sweep along the composer top rim on Enter
+// 1. Distinct physics feel per form (Kinetic / Concussive / Ethereal / Prism)
+// 2. Live output-state breathing beat lamp inside the 4-dot switcher
+// 3. 3-level intensity gear (Focus / Office [default] / Stage) with Prism vertical wave curtains
 // 4. Optional zero-asset Web Audio synth chimes (default OFF; toggle in bottom-right dock)
 // 5. Ultra-clean ambient mist + damped native 3D particle dot-wave sync
 // Privacy-first: ONLY reacts to keystroke timing; NEVER reads or logs any typed characters.
@@ -14,6 +14,7 @@
 
   const STORAGE_KEY = 'djSonaWave.form.v1';
   const SOUND_KEY = 'djSonaWave.sound.v1';
+  const INTENSITY_KEY = 'djSonaWave.intensity.v1';
   const DOCK_ID = 'sm-dj-sona-dock';
   const BG_ID = 'sm-dj-sona-bg';
   const STYLE_ID = 'sm-dj-sona-composer-style';
@@ -108,14 +109,102 @@
       damping: 0.93,
       decay: 0.978,
       beatSec: '2.7s'
+    },
+    prism: {
+      title: 'Prism (幻彩 · 竖型波纹)',
+      dot: '#D278BA',
+      c1: [210, 120, 186],   // Dusty velvet rose-magenta
+      c2: [122, 108, 214],   // Twilight orchid-indigo
+      c3: [124, 212, 232],   // Soft frost cyan accent
+      compBg: 'rgba(13, 10, 22, 0.78)',
+      compBgFocus: 'rgba(18, 13, 30, 0.88)',
+      compBorder: 'rgba(210, 120, 186, 0.24)',
+      compBorderFocus: 'rgba(210, 120, 186, 0.44)',
+      compGlow: 'rgba(210, 120, 186, 0.13)',
+      baseHue: 108,
+      hueSwing: 12,
+      satBoost: 0.18,
+      brightBoost: 0.20,
+      liftPx: 8,
+      waveColors: [
+        [216, 124, 190],
+        [138, 118, 224],
+        [120, 216, 236],
+        [196, 108, 168],
+        [172, 166, 234]
+      ],
+      // Elastic rhythmic bounce with smooth musical sustain
+      stiffness: 0.044,
+      damping: 0.89,
+      decay: 0.968,
+      beatSec: '1.60s'
+    }
+  };
+
+  // 3-level intensity gear (default: office low-key mode)
+  const INTENSITY_ORDER = ['focus', 'office', 'stage'];
+  const INTENSITY_PRESETS = {
+    focus: {
+      level: 1,
+      label: '极简专注',
+      shortLabel: 'FOCUS',
+      bpm: 102,
+      auraScale: 0.68,
+      curtainAlpha: 0.34,
+      satScale: 0.56,
+      lightBoost: -10,
+      coreAlpha: 0.26,
+      floorAlpha: 0.18,
+      beamAlpha: 0.0,
+      particleAlpha: 0.28,
+      beatAmp: 0.30,
+      speedScale: 0.65,
+      coreFilament: 0.16
+    },
+    office: {
+      level: 2,
+      label: '办公低调',
+      shortLabel: 'OFFICE',
+      bpm: 112,
+      auraScale: 1.0,
+      curtainAlpha: 0.54,
+      satScale: 0.72,
+      lightBoost: -4,
+      coreAlpha: 0.52,
+      floorAlpha: 0.40,
+      beamAlpha: 0.08,
+      particleAlpha: 0.48,
+      beatAmp: 0.55,
+      speedScale: 0.82,
+      coreFilament: 0.34
+    },
+    stage: {
+      level: 3,
+      label: '舞台模式',
+      shortLabel: 'STAGE',
+      bpm: 128,
+      auraScale: 1.28,
+      curtainAlpha: 0.92,
+      satScale: 1.0,
+      lightBoost: 5,
+      coreAlpha: 0.92,
+      floorAlpha: 0.86,
+      beamAlpha: 0.65,
+      particleAlpha: 0.86,
+      beatAmp: 1.0,
+      speedScale: 1.08,
+      coreFilament: 0.76
     }
   };
 
   let currentForm = 'kinetic';
+  let currentIntensity = 'office';
   let soundOn = false;
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved && FORMS[saved]) currentForm = saved;
+    const savedInt = localStorage.getItem(INTENSITY_KEY);
+    if (savedInt && INTENSITY_PRESETS[savedInt]) currentIntensity = savedInt;
     soundOn = localStorage.getItem(SOUND_KEY) === 'on';
   } catch {}
 
@@ -176,6 +265,17 @@
       } else {
         playTone(146.8, 'triangle', 0, 0.38, 0.22, 680);
         playTone(220, 'sine', 0.06, 0.34, 0.14);
+      }
+    } else if (formKey === 'prism') {
+      if (isSend) {
+        playTone(493.88, 'triangle', 0, 0.34, 0.13, 1800);
+        playTone(659.25, 'sine', 0.045, 0.38, 0.11);
+        playTone(987.77, 'sine', 0.09, 0.42, 0.07);
+      } else {
+        playTone(369.99, 'triangle', 0, 0.42, 0.13, 1600);
+        playTone(493.88, 'sine', 0.055, 0.44, 0.12);
+        playTone(659.25, 'sine', 0.11, 0.48, 0.10);
+        playTone(739.99, 'sine', 0.165, 0.52, 0.08);
       }
     } else {
       if (isSend) {
@@ -642,10 +742,30 @@
           </div>
         </div>
       </div>
+
+      <div style="display:flex;flex-direction:column;gap:7px;padding-top:4px;border-top:1px solid rgba(${c1},0.12);">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:10.5px;font-weight:600;letter-spacing:0.04em;color:rgba(230,240,255,0.82);">AMBIENT GEAR · 氛围档位</span>
+          <span style="font-size:10px;color:rgb(${c1});font-weight:500;">${INTENSITY_PRESETS[currentIntensity].label}</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;">
+          ${INTENSITY_ORDER.map((lvlKey) => {
+            const p = INTENSITY_PRESETS[lvlKey];
+            const active = lvlKey === currentIntensity;
+            return `<button type="button" data-hud-intensity="${lvlKey}" style="border:1px solid ${active ? `rgba(${c1},0.52)` : `rgba(${c1},0.16)`};background:${active ? `rgba(${c1},0.20)` : `rgba(${c1},0.05)`};color:${active ? '#f6faff' : 'rgba(210,224,245,0.72)'};border-radius:10px;padding:5px 4px;font-size:10.5px;font-weight:${active ? '600' : '500'};cursor:pointer;transition:all 160ms ease;">${p.label}</button>`;
+          }).join('')}
+        </div>
+      </div>
     `;
 
     const closeBtn = hud.querySelector('[data-hud-close]');
     if (closeBtn) closeBtn.addEventListener('click', () => setHudOpen(false));
+    hud.querySelectorAll('[data-hud-intensity]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const lvl = btn.getAttribute('data-hud-intensity');
+        if (lvl && INTENSITY_PRESETS[lvl]) setIntensityLevel(lvl);
+      });
+    });
   };
 
   const setHudOpen = (open) => {
@@ -667,6 +787,14 @@
   const hudTimer = setInterval(() => { if (hudOpen && !destroyed) renderHud(); }, 2500);
   const paintPulseShadow = () => { if (hudOpen) renderHud(); };
 
+  const setIntensityLevel = (lvl) => {
+    if (!INTENSITY_PRESETS[lvl]) return;
+    currentIntensity = lvl;
+    try { localStorage.setItem(INTENSITY_KEY, lvl); } catch {}
+    paintDock();
+    impulse(lvl === 'stage' ? 0.22 : (lvl === 'office' ? 0.14 : 0.08), 0, true);
+  };
+
   const paintDock = () => {
     dock.querySelectorAll('button[data-form]').forEach((btn) => {
       const active = btn.dataset.form === currentForm;
@@ -678,6 +806,18 @@
       dot.style.opacity = active ? '1' : '0.42';
       dot.style.boxShadow = active ? `0 0 8px ${c}` : 'none';
     });
+    const intBtn = dock.querySelector('button[data-intensity]');
+    if (intBtn) {
+      const preset = INTENSITY_PRESETS[currentIntensity];
+      const activeColor = FORMS[currentForm].dot;
+      intBtn.title = `氛围档位：${preset.label}（点击切换：极简专注 / 办公低调 / 舞台模式）`;
+      intBtn.querySelectorAll('span[data-bar]').forEach((bar) => {
+        const barLvl = Number(bar.dataset.bar);
+        const lit = barLvl <= preset.level;
+        bar.style.background = lit ? activeColor : 'rgba(168, 184, 208, 0.28)';
+        bar.style.boxShadow = lit ? `0 0 5px ${activeColor}` : 'none';
+      });
+    }
     const sndBtn = dock.querySelector('button[data-sound]');
     if (sndBtn) {
       sndBtn.title = soundOn ? '音效：已开启（点击静音）' : '音效：已关闭（点击开启）';
@@ -717,6 +857,25 @@
   let thinkBlend = 0;
   let flowPhase = 0;
   let lastFrameTs = 0;
+  let prismBlend = currentForm === 'prism' ? 1 : 0;
+  let prismBeatPhase = 0;
+  let prismLastBeat = -1;
+  let prismBeatRaw = 0;
+  let prismBeatSmooth = 0;
+  const dispInt = { ...INTENSITY_PRESETS[currentIntensity] };
+  const prismRipples = [];    // { u, age, power, hueShift }
+  const prismFloorWaves = []; // { age, strength, hue }
+  const prismParticles = Array.from({ length: 46 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    r: 0.7 + Math.random() * 1.6,
+    speedY: 0.010 + Math.random() * 0.032,
+    driftX: (Math.random() - 0.5) * 0.012,
+    phase: Math.random() * Math.PI * 2,
+    kind: Math.random() < 0.30 ? 'cyan' : (Math.random() < 0.72 ? 'rose' : 'silver'),
+    bokeh: Math.random() < 0.14
+  }));
+
   const GEMINI_FLOW = [
     [66, 133, 244],   // Gemini Blue
     [146, 114, 255],  // Iris Violet
@@ -735,6 +894,302 @@
     return lerpRgb(GEMINI_FLOW[i0], GEMINI_FLOW[i1], pos - i0);
   };
 
+  const getMainPaneBounds = () => {
+    const conv = document.querySelector('[data-testid="conversation-view"]') ||
+                 document.querySelector('main');
+    const card = document.querySelector('.surface-composer-card');
+    let paneL = 0, paneR = w;
+    if (conv) {
+      const cr = conv.getBoundingClientRect();
+      if (cr.width > 240) { paneL = Math.max(0, cr.left); paneR = Math.min(w, cr.right); }
+    } else if (card) {
+      const br = card.getBoundingClientRect();
+      if (br.width > 200) {
+        const half = Math.max(br.width * 0.62, 360);
+        const ccx = br.left + br.width * 0.5;
+        paneL = Math.max(0, ccx - half);
+        paneR = Math.min(w, ccx + half);
+      }
+    }
+    return { paneL, paneR, paneW: Math.max(240, paneR - paneL) };
+  };
+
+  const prismHsla = (hue, s, l, a) => {
+    const ss = Math.max(8, Math.min(100, s * dispInt.satScale));
+    const ll = Math.max(10, Math.min(92, l + dispInt.lightBoost));
+    return `hsla(${hue}, ${ss.toFixed(1)}%, ${ll.toFixed(1)}%, ${Math.max(0, Math.min(1, a)).toFixed(4)})`;
+  };
+
+  // Signature Prism 4th form renderer: 3-layer vertical wave light curtains + rhythmic DJ Sona dynamics
+  const drawPrismStage = (dt, t, e, blend, pane) => {
+    const { paneL, paneW } = pane;
+    const cx = paneL + paneW * 0.5;
+    const ts = t * dispInt.speedScale;
+
+    // Continuous smooth BPM rhythm engine (boosted gently by typing/thinking)
+    const activeBpm = dispInt.bpm + thinkBlend * 8;
+    prismBeatPhase += dt * (activeBpm / 60);
+    const beatIdx = Math.floor(prismBeatPhase);
+    if (beatIdx !== prismLastBeat) {
+      prismLastBeat = beatIdx;
+      prismBeatRaw = 1.0;
+      if (beatIdx % (dispInt.floorAlpha > 0.6 ? 2 : 4) === 0) {
+        prismFloorWaves.push({
+          age: 0,
+          strength: (0.45 + thinkBlend * 0.35) * dispInt.floorAlpha,
+          hue: beatIdx % 4 === 0 ? 320 : 194
+        });
+      }
+    }
+    prismBeatRaw *= Math.pow(0.075, dt);
+    prismBeatSmooth += (prismBeatRaw - prismBeatSmooth) * (1 - Math.pow(0.001, dt));
+    const beat = Math.min(1.25, prismBeatSmooth + e * 0.55 + thinkBlend * 0.25);
+
+    // Advance interactive/keystroke ripples & floor shockwaves
+    for (let i = prismRipples.length - 1; i >= 0; i--) {
+      prismRipples[i].age += dt * (0.78 + dispInt.speedScale * 0.25);
+      if (prismRipples[i].age > 1.25) prismRipples.splice(i, 1);
+    }
+    for (let i = prismFloorWaves.length - 1; i >= 0; i--) {
+      prismFloorWaves[i].age += dt * (0.48 + dispInt.speedScale * 0.22);
+      if (prismFloorWaves[i].age >= 1) prismFloorWaves.splice(i, 1);
+    }
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+
+    // 1. Subtle sweeping stage spotlight beams (visible primarily in Stage mode, whisper-faint in Office)
+    if (dispInt.beamAlpha > 0.015) {
+      for (let i = 0; i < 4; i++) {
+        const ox = paneL + paneW * (i < 2 ? (0.08 + i * 0.14) : (0.78 + (i - 2) * 0.14));
+        const sway = Math.sin(ts * (0.48 + i * 0.11) + i * 1.7) * 0.24;
+        const tx = cx + sway * paneW;
+        const grad = ctx.createLinearGradient(ox, 0, tx, h * 0.78);
+        const hue = i % 2 === 0 ? 274 : 322;
+        const ba = (0.042 + beat * 0.032 * dispInt.beatAmp) * dispInt.beamAlpha * blend;
+        grad.addColorStop(0, prismHsla(hue, 88, 60, ba * 1.25));
+        grad.addColorStop(0.58, prismHsla(hue + 14, 82, 52, ba * 0.42));
+        grad.addColorStop(1, prismHsla(hue, 82, 48, 0));
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(ox - 10, 0);
+        ctx.lineTo(ox + 10, 0);
+        ctx.lineTo(tx + paneW * 0.13, h * 0.80);
+        ctx.lineTo(tx - paneW * 0.13, h * 0.80);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    // 2. Signature 3-Layer Vertical Wave Light Curtains (竖型波纹幕布)
+    const cols = Math.min(116, Math.max(64, Math.floor(paneW / 9.5)));
+    const stepX = paneW / cols;
+    const barW = Math.max(1.5, stepX * 0.36);
+    const stageH = Math.min(h * 0.72, 620);
+
+    const curtains = [
+      {
+        baseY: stageH * 0.34,
+        ampY: stageH * 0.13,
+        baseSpan: stageH * 0.42,
+        freq1: 4.9, speed1: 0.56,
+        freq2: 10.4, speed2: -0.90,
+        hueBase: 256, hueRange: 30,
+        alphaScale: 0.28,
+        foldFreq: 2.9
+      },
+      {
+        baseY: stageH * 0.38,
+        ampY: stageH * 0.15,
+        baseSpan: stageH * 0.45,
+        freq1: 6.5, speed1: -0.84,
+        freq2: 12.8, speed2: 1.16,
+        hueBase: 315, hueRange: 30,
+        alphaScale: 0.46,
+        foldFreq: 4.1
+      },
+      {
+        baseY: stageH * 0.41,
+        ampY: stageH * 0.10,
+        baseSpan: stageH * 0.28,
+        freq1: 8.8, speed1: 1.06,
+        freq2: 16.4, speed2: -1.52,
+        hueBase: 204, hueRange: 42,
+        alphaScale: 0.24,
+        foldFreq: 5.1
+      }
+    ];
+
+    for (let c = 0; c < curtains.length; c++) {
+      const cur = curtains[c];
+      for (let i = 0; i <= cols; i++) {
+        const u = i / cols;
+        const x = paneL + i * stepX;
+        const distC = Math.abs(u - 0.5) * 2;
+        const edgeFade = Math.pow(Math.max(0, 1 - Math.pow(distC, 2.2)), 0.78);
+        if (edgeFade < 0.02) continue;
+
+        const radialWave = Math.sin(distC * 9.2 - ts * (activeBpm / 22));
+        const beatBoost = (0.5 + 0.5 * radialWave) * (0.18 + beat * 0.44 * dispInt.beatAmp);
+
+        let rippleBoost = 0;
+        let rippleHue = 0;
+        for (let r = 0; r < prismRipples.length; r++) {
+          const rp = prismRipples[r];
+          const d = Math.abs(Math.abs(u - rp.u) - rp.age * 0.68);
+          if (d < 0.12) {
+            const env = (1 - d / 0.12) * Math.max(0, 1 - rp.age * 0.88) * rp.power;
+            rippleBoost += env * 0.66;
+            rippleHue += env * 44 * rp.hueShift;
+          }
+        }
+
+        const foldWave =
+          0.54 +
+          0.46 * Math.sin(u * Math.PI * cur.foldFreq + ts * cur.speed1 * 0.6 + c * 1.5) *
+          Math.cos(u * Math.PI * (cur.foldFreq * 0.62) - ts * 0.38);
+        const foldHighlight = Math.pow(Math.max(0.1, foldWave), 1.45);
+
+        const waveY =
+          Math.sin(u * cur.freq1 + ts * cur.speed1) * cur.ampY * 0.65 +
+          Math.cos(u * cur.freq2 + ts * cur.speed2) * cur.ampY * 0.35 +
+          Math.sin(distC * 4.6 - ts * 1.6) * (5 + beat * 10 * dispInt.beatAmp);
+
+        const centerArch = -Math.exp(-Math.pow((u - 0.5) / 0.24, 2)) * (stageH * 0.06 + beat * 8 * dispInt.beatAmp);
+        const cy = cur.baseY + waveY + centerArch;
+        const span = cur.baseSpan * (0.58 + foldHighlight * 0.52 + beatBoost * 0.24 + rippleBoost * 0.34);
+        const yTop = cy - span * 0.56;
+        const yBot = cy + span * 0.44;
+
+        const hue = cur.hueBase + Math.sin(u * 4.6 - ts * 0.62 + c) * cur.hueRange + rippleHue;
+        const intensity = Math.min(0.76,
+          blend *
+          edgeFade *
+          cur.alphaScale *
+          dispInt.curtainAlpha *
+          (0.34 + foldHighlight * 0.78 + beatBoost * 0.32 + rippleBoost * 0.55)
+        );
+        if (intensity < 0.008) continue;
+
+        const g = ctx.createLinearGradient(0, yTop, 0, yBot);
+        g.addColorStop(0, prismHsla(hue - 18, 76, 48, 0));
+        g.addColorStop(0.26, prismHsla(hue - 6, 82, 54, intensity * 0.44));
+        g.addColorStop(0.52, prismHsla(hue + 6, 88, 64 + beat * 6 * dispInt.beatAmp, intensity * 0.90));
+        g.addColorStop(0.68, prismHsla(hue + 10, 82, 72, intensity * (0.45 + foldHighlight * 0.32)));
+        g.addColorStop(0.86, prismHsla(hue - 14, 74, 46, intensity * 0.26));
+        g.addColorStop(1, prismHsla(hue - 24, 70, 40, 0));
+
+        ctx.fillStyle = g;
+        ctx.fillRect(x - barW * 0.5, yTop, barW, yBot - yTop);
+
+        if (foldHighlight > 0.62 || rippleBoost > 0.20) {
+          const coreAlpha = Math.min(0.52, intensity * dispInt.coreFilament * (0.55 + beat * 0.25 + rippleBoost * 0.35));
+          ctx.fillStyle = prismHsla(hue + 12, 74, 84, coreAlpha);
+          ctx.fillRect(x - 0.45, cy - span * 0.22, 0.9, span * 0.42);
+        }
+      }
+    }
+
+    // 3. Subtle DJ Sona Holographic Acoustic Crest & Twin Equalizer Ribbons (scaled cleanly by intensity gear)
+    const ca = dispInt.coreAlpha * blend * (0.52 + thinkBlend * 0.48 + e * 0.25);
+    if (ca > 0.02) {
+      const coreY = stageH * 0.56 + Math.sin(ts * 1.55) * 4.5;
+      const sc = Math.min(1.15, Math.max(0.75, paneW / 920));
+
+      // Tilted holographic Ethwahl turntable rings
+      const rx = (118 + beat * 6 * dispInt.beatAmp) * sc;
+      const ry = (30 + beat * 2 * dispInt.beatAmp) * sc;
+      ctx.save();
+      ctx.translate(cx, coreY + 12 * sc);
+
+      ctx.strokeStyle = prismHsla(194, 78, 64, (0.28 + beat * 0.14 * dispInt.beatAmp) * ca);
+      ctx.lineWidth = 1.2 * sc;
+      ctx.setLineDash([16 * sc, 11 * sc]);
+      ctx.lineDashOffset = -ts * 34;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = prismHsla(320, 76, 64, (0.32 + beat * 0.14 * dispInt.beatAmp) * ca);
+      ctx.lineWidth = 1.3 * sc;
+      ctx.setLineDash([10 * sc, 13 * sc]);
+      ctx.lineDashOffset = ts * 44;
+      ctx.beginPath();
+      ctx.ellipse(0, 4 * sc, rx * 0.72, ry * 0.72, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      // Twin cyan & rose dancing equalizer curves
+      const waveW = 220 * sc;
+      const pts = 44;
+      for (let layer = 0; layer < 2; layer++) {
+        const isCyan = layer === 0;
+        ctx.beginPath();
+        for (let i = 0; i <= pts; i++) {
+          const p = i / pts;
+          const env = Math.pow(Math.sin(p * Math.PI), 1.3);
+          const wx = cx - waveW * 0.5 + p * waveW;
+          const amp =
+            Math.sin(p * 15 + ts * (isCyan ? 4.8 : -4.0)) * 0.55 +
+            Math.sin(p * 27 - ts * (isCyan ? 7.2 : 6.1)) * 0.30 +
+            Math.cos(p * 7 + ts * 2.4) * 0.15;
+          const spike = Math.abs(amp) * (14 + beat * 18 * dispInt.beatAmp) * env * sc;
+          const wy = coreY + 6 * sc - spike - (isCyan ? 3 : 0) * sc;
+          if (i === 0) ctx.moveTo(wx, wy);
+          else ctx.lineTo(wx, wy);
+        }
+        ctx.strokeStyle = prismHsla(isCyan ? 194 : 320, 82, 68, (isCyan ? 0.52 : 0.46) * ca);
+        ctx.lineWidth = (isCyan ? 1.5 : 1.25) * sc;
+        ctx.stroke();
+      }
+
+      // Expanding subtle stage floor pulse rings (most pronounced in Stage mode)
+      const floorY = Math.min(h - 70, stageH * 0.92);
+      const maxRx = paneW * 0.42;
+      const maxRy = 64 * sc;
+      for (let i = 0; i < prismFloorWaves.length; i++) {
+        const fw = prismFloorWaves[i];
+        const frx = maxRx * (0.15 + fw.age * 0.90);
+        const fry = maxRy * (0.15 + fw.age * 0.90);
+        ctx.strokeStyle = prismHsla(fw.hue, 80, 66, (1 - fw.age) * 0.34 * fw.strength * blend);
+        ctx.lineWidth = 1.4 * (1 - fw.age) + 0.5;
+        ctx.beginPath();
+        ctx.ellipse(cx, floorY, frx, fry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+
+    // 4. Rising ambient prism dust motes
+    const pa = dispInt.particleAlpha * blend;
+    if (pa > 0.02) {
+      for (let i = 0; i < prismParticles.length; i++) {
+        const p = prismParticles[i];
+        p.y -= p.speedY * dt * (1 + beat * 1.1 * dispInt.beatAmp);
+        p.x += (p.driftX + Math.sin(ts * 1.1 + p.phase) * 0.005) * dt;
+        if (p.y < -0.05) { p.y = 0.85; p.x = Math.random(); }
+        if (p.x < -0.04) p.x = 1.04;
+        if (p.x > 1.04) p.x = -0.04;
+
+        const px = paneL + p.x * paneW;
+        const py = p.y * stageH;
+        const twinkle = 0.4 + 0.6 * Math.sin(ts * 2.8 + p.phase);
+        const alpha = twinkle * (p.bokeh ? 0.14 : 0.42) * pa;
+        const rad = p.bokeh ? p.r * 3.4 : p.r;
+        const hue = p.kind === 'cyan' ? 195 : (p.kind === 'rose' ? 318 : 265);
+        const pg = ctx.createRadialGradient(px, py, 0, px, py, rad * 2.1);
+        pg.addColorStop(0, prismHsla(hue, p.kind === 'silver' ? 28 : 72, 76, alpha));
+        pg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = pg;
+        ctx.beginPath();
+        ctx.arc(px, py, rad * 2.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    ctx.restore();
+  };
+
   const drawBackground = (t, e) => {
     ctx.clearRect(0, 0, w, h);
     const cfg = FORMS[currentForm];
@@ -748,16 +1203,28 @@
     lastFrameTs = t;
     flowPhase += dt * (1 + thinkBlend * 0.35);
 
-    // Smoothly crossfade base form colors & hue so switching feels like liquid light, never a hard snap
+    // Smoothly crossfade base form colors, hue, prism stage blend & 3-level intensity params
     const fadeK = Math.min(1, dt * 2.6);
     dispC1 = lerpRgbFloat(dispC1, cfg.c1, fadeK);
     dispC2 = lerpRgbFloat(dispC2, cfg.c2, fadeK);
     dispC3 = lerpRgbFloat(dispC3, cfg.c3, fadeK);
     dispWave = dispWave.map((c, idx) => lerpRgbFloat(c, cfg.waveColors[idx], fadeK));
     dispHue = lerpHue(dispHue, cfg.baseHue, fadeK);
+    prismBlend += ((currentForm === 'prism' ? 1 : 0) - prismBlend) * Math.min(1, dt * 3.2);
 
-    // Comfortable sweet-spot visibility while thinking/responding (noticeable yet calm & never glaring)
-    const pulse = 1 + e * 0.22 + thinkBlend * 0.48;
+    const targetInt = INTENSITY_PRESETS[currentIntensity];
+    const intLerp = Math.min(1, dt * 4.5);
+    for (const k in targetInt) {
+      if (typeof targetInt[k] === 'number') {
+        dispInt[k] += (targetInt[k] - dispInt[k]) * intLerp;
+      }
+    }
+
+    const pane = getMainPaneBounds();
+
+    // Comfortable sweet-spot visibility while thinking/responding (scaled smoothly by active intensity gear)
+    const auraScale = dispInt.auraScale;
+    const pulse = (1 + e * 0.22 + thinkBlend * 0.48) * auraScale;
     const colA = lerpRgb(dispC1, cycleGemini(flowPhase, 0.0), thinkBlend * 0.88);
     const colB = lerpRgb(dispC2, cycleGemini(flowPhase, 1.1), thinkBlend * 0.88);
     const colC = lerpRgb(dispC3, cycleGemini(flowPhase, 2.2), thinkBlend * 0.88);
@@ -769,8 +1236,8 @@
     const y1 = h * (0.06 + 0.025 * Math.cos(flowPhase * 0.11));
     const r1 = Math.max(w * (0.44 + thinkBlend * 0.08), 440);
     const g1 = ctx.createRadialGradient(x1, y1, 0, x1, y1, r1);
-    g1.addColorStop(0, rgba(colA, Math.min(0.20, 0.082 * pulse)));
-    g1.addColorStop(0.52, rgba(colA, Math.min(0.08, 0.028 * pulse)));
+    g1.addColorStop(0, rgba(colA, Math.min(0.24, 0.082 * pulse)));
+    g1.addColorStop(0.52, rgba(colA, Math.min(0.10, 0.028 * pulse)));
     g1.addColorStop(1, rgba(colA, 0));
     ctx.fillStyle = g1;
     ctx.fillRect(0, 0, w, h * 0.78);
@@ -779,8 +1246,8 @@
     const y2 = h * (0.07 + 0.025 * Math.sin(flowPhase * 0.12));
     const r2 = Math.max(w * (0.42 + thinkBlend * 0.08), 420);
     const g2 = ctx.createRadialGradient(x2, y2, 0, x2, y2, r2);
-    g2.addColorStop(0, rgba(colB, Math.min(0.18, 0.072 * pulse)));
-    g2.addColorStop(0.52, rgba(colB, Math.min(0.075, 0.025 * pulse)));
+    g2.addColorStop(0, rgba(colB, Math.min(0.22, 0.072 * pulse)));
+    g2.addColorStop(0.52, rgba(colB, Math.min(0.09, 0.025 * pulse)));
     g2.addColorStop(1, rgba(colB, 0));
     ctx.fillStyle = g2;
     ctx.fillRect(0, 0, w, h * 0.78);
@@ -790,15 +1257,15 @@
       const y3 = h * (0.12 + 0.03 * Math.cos(flowPhase * 0.09));
       const r3 = Math.max(w * 0.40, 400);
       const g3 = ctx.createRadialGradient(x3, y3, 0, x3, y3, r3);
-      g3.addColorStop(0, rgba(colC, 0.095 * thinkBlend));
-      g3.addColorStop(0.5, rgba(colC, 0.035 * thinkBlend));
+      g3.addColorStop(0, rgba(colC, Math.min(0.14, 0.095 * thinkBlend * auraScale)));
+      g3.addColorStop(0.5, rgba(colC, Math.min(0.05, 0.035 * thinkBlend * auraScale)));
       g3.addColorStop(1, rgba(colC, 0));
       ctx.fillStyle = g3;
       ctx.fillRect(0, 0, w, h * 0.74);
     }
 
     const sheen = ctx.createLinearGradient(0, 0, w, 0);
-    const lineA = Math.min(0.36, 0.12 + e * 0.08 + thinkBlend * 0.22);
+    const lineA = Math.min(0.42, (0.12 + e * 0.08 + thinkBlend * 0.22) * auraScale);
     sheen.addColorStop(0, rgba(colA, 0));
     sheen.addColorStop(0.30, rgba(colA, lineA));
     sheen.addColorStop(0.50, rgba(colC, lineA * 1.12));
@@ -807,26 +1274,15 @@
     ctx.fillStyle = sheen;
     ctx.fillRect(0, 0, w, thinkBlend > 0.1 ? 1.8 : 1.4);
 
+    // Render Prism vertical wave light curtains & rhythmic stage when Prism form is active or crossfading
+    if (prismBlend > 0.01) {
+      drawPrismStage(dt, t, e, prismBlend, pane);
+    }
+
     // Centered multi-strand harmonic wave ribbons while thinking:
     // anchored strictly to the visible main chat pane (never clipped behind sidebar or right panels!)
     if (thinkBlend > 0.01) {
-      const conv = document.querySelector('[data-testid="conversation-view"]') ||
-                   document.querySelector('main');
-      const card = document.querySelector('.surface-composer-card');
-      let paneL = 0, paneR = w;
-      if (conv) {
-        const cr = conv.getBoundingClientRect();
-        if (cr.width > 240) { paneL = Math.max(0, cr.left); paneR = Math.min(w, cr.right); }
-      } else if (card) {
-        const br = card.getBoundingClientRect();
-        if (br.width > 200) {
-          const half = Math.max(br.width * 0.62, 360);
-          const ccx = br.left + br.width * 0.5;
-          paneL = Math.max(0, ccx - half);
-          paneR = Math.min(w, ccx + half);
-        }
-      }
-      const paneW = Math.max(240, paneR - paneL);
+      const { paneL, paneR, paneW } = pane;
       const cy = h * 0.5;
       const steps = Math.max(64, Math.floor(paneW / 12));
       const waves = [
@@ -976,6 +1432,22 @@
       : Math.min(0.75, energy + amount);
     hueDrift += hueDir * driftStep * (cfg.hueSwing * 0.14);
     if (hueDrift > cfg.hueSwing || hueDrift < -cfg.hueSwing) hueDir *= -1;
+    if (currentForm === 'prism' && !reduceMotion) {
+      prismRipples.push({
+        u: isSend ? 0.5 : (0.28 + Math.random() * 0.44),
+        age: 0,
+        power: (isSend ? 0.92 : 0.48) * (0.55 + dispInt.beatAmp * 0.55),
+        hueShift: Math.random() > 0.5 ? 1 : -1
+      });
+      if (prismRipples.length > 6) prismRipples.shift();
+      if (isSend && dispInt.floorAlpha > 0.12) {
+        prismFloorWaves.push({
+          age: 0,
+          strength: 0.65 * dispInt.floorAlpha,
+          hue: Math.random() > 0.45 ? 194 : 322
+        });
+      }
+    }
   };
 
   for (const [key, cfg] of Object.entries(FORMS)) {
@@ -1018,7 +1490,7 @@
     dock.appendChild(btn);
   }
 
-  // Minimal audio toggle button separated by a hairline
+  // Minimal hairline separator before utility controls
   const sep = document.createElement('span');
   Object.assign(sep.style, {
     width: '1px',
@@ -1027,6 +1499,42 @@
     margin: '0 2px'
   });
   dock.appendChild(sep);
+
+  // 3-bar equalizer intensity gear button (Focus / Office [default] / Stage)
+  const intBtn = document.createElement('button');
+  intBtn.type = 'button';
+  intBtn.dataset.intensity = '1';
+  Object.assign(intBtn.style, {
+    width: '18px',
+    height: '16px',
+    border: 'none',
+    background: 'transparent',
+    cursor: 'pointer',
+    padding: '0',
+    display: 'inline-flex',
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+    gap: '2px',
+    paddingBottom: '3px',
+    transition: 'opacity 160ms ease'
+  });
+  [4, 7, 10].forEach((barH, idx) => {
+    const bar = document.createElement('span');
+    bar.dataset.bar = String(idx + 1);
+    Object.assign(bar.style, {
+      width: '2.2px',
+      height: `${barH}px`,
+      borderRadius: '1.5px',
+      background: 'rgba(168, 184, 208, 0.28)',
+      transition: 'background 180ms ease, box-shadow 180ms ease'
+    });
+    intBtn.appendChild(bar);
+  });
+  intBtn.addEventListener('click', () => {
+    const nextIdx = (INTENSITY_ORDER.indexOf(currentIntensity) + 1) % INTENSITY_ORDER.length;
+    setIntensityLevel(INTENSITY_ORDER[nextIdx]);
+  });
+  dock.appendChild(intBtn);
 
   const sndBtn = document.createElement('button');
   sndBtn.type = 'button';
@@ -1165,6 +1673,12 @@
         impulse(0.16, 0, true);
         triggerStringSweep();
       }
+    },
+    setIntensity(lvl) {
+      if (INTENSITY_PRESETS[lvl]) setIntensityLevel(lvl);
+    },
+    getState() {
+      return { form: currentForm, intensity: currentIntensity, soundOn };
     },
     destroy() {
       destroyed = true;
