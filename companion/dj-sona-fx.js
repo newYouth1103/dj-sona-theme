@@ -21,6 +21,8 @@
   const SWEEP_ID = 'sm-dj-sona-sweep';
   const SIRI_ID = 'sm-dj-sona-siri-edge';
   const RISER_ID = 'sm-dj-sona-think-riser';
+  const LENS_SVG_ID = 'sm-dj-sona-lens-svg';
+  const LENS_FILTER_ID = 'sm-dj-sona-lens-filter';
 
   const FORMS = {
     kinetic: {
@@ -45,6 +47,13 @@
         [124, 232, 255],
         [108, 140, 255],
         [184, 232, 255]
+      ],
+      // 4-band smooth send-ring palette (outer lead -> inner trail)
+      sendRingColors: [
+        [122, 244, 255],
+        [38, 192, 255],
+        [64, 124, 255],
+        [146, 140, 255]
       ],
       // Crisp, agile electronic feel
       stiffness: 0.056,
@@ -75,6 +84,12 @@
         [230, 201, 162],
         [194, 132, 104]
       ],
+      sendRingColors: [
+        [248, 210, 146],
+        [232, 152, 92],
+        [216, 98, 102],
+        [166, 86, 122]
+      ],
       // Deep bassline settle with longer resonance
       stiffness: 0.036,
       damping: 0.91,
@@ -104,6 +119,12 @@
         [148, 137, 190],
         [168, 194, 223]
       ],
+      sendRingColors: [
+        [162, 210, 248],
+        [168, 148, 234],
+        [222, 146, 212],
+        [236, 182, 210]
+      ],
       // Weightless, drifting ambient swell
       stiffness: 0.028,
       damping: 0.93,
@@ -132,6 +153,12 @@
         [120, 216, 236],
         [196, 108, 168],
         [172, 166, 234]
+      ],
+      sendRingColors: [
+        [116, 232, 248],
+        [144, 114, 242],
+        [232, 112, 196],
+        [242, 138, 174]
       ],
       // Elastic rhythmic bounce with smooth musical sustain
       stiffness: 0.044,
@@ -409,23 +436,649 @@
   resizeFx();
 
   let wasThinking = false;
-  let ultActive = false;
-  let ultProg = 0;         // 0..1 rising wave progress from bottom to top
-  const trailEmbers = [];
-
-  const triggerThinkingRiser = () => {
-    ultActive = false;
-    ultProg = 0;
-    trailEmbers.length = 0;
-  };
-
   const syncThinkingVisuals = (isThinking) => {
     wasThinking = !!isThinking;
   };
 
-  const drawSonaUltAndMarquee = () => {
-    // Rising banner removed per preference; keep fxCanvas clear
+  // ── 5-Layer Optical Send Lens Wave Engine (all 4 forms, theme-colored) ──
+  // Layer 2: Lens distortion (outer stretch, inner compress) via SVG feDisplacementMap
+  // Layer 3: RGB channel separation (R +8%, G 0%, B -8% displacement; text outside ring untouched)
+  // Layer 4: 4-band smooth color ring (light mode = multiply tint, dark mode = screen additive glow)
+  // Layer 5: Edge glass-bevel refraction strictly inside content pane (window frame untouched)
+  // Layer 6: Border & divider specular reflection as wavefront passes (weaker in dark mode)
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const XLINK_NS = 'http://www.w3.org/1999/xlink';
+  const MAP_W = 160;
+  const MAP_H = 100;
+
+  let lensSvg = null;
+  let lensFeImg = null;
+  let lensDispR = null;
+  let lensDispG = null;
+  let lensDispB = null;
+  let lensMapCanvas = null;
+  let lensMapCtx = null;
+  let lensImgData = null;
+
+  let activeLensTarget = null;
+  let savedLensTargetFilter = '';
+  const sendWaves = [];
+
+  const ensureLensFilter = () => {
+    if (lensSvg && lensFeImg && lensDispR && lensDispG && lensDispB) return true;
+    if (typeof document.createElementNS !== 'function') return false;
+    try {
+      const prev = document.getElementById(LENS_SVG_ID);
+      if (prev) prev.remove();
+
+      const svg = document.createElementNS(SVG_NS, 'svg');
+      svg.id = LENS_SVG_ID;
+      svg.setAttribute('width', '0');
+      svg.setAttribute('height', '0');
+      svg.setAttribute('aria-hidden', 'true');
+      Object.assign(svg.style, {
+        position: 'fixed',
+        width: '0',
+        height: '0',
+        pointerEvents: 'none',
+        overflow: 'hidden'
+      });
+
+      const defs = document.createElementNS(SVG_NS, 'defs');
+      const filter = document.createElementNS(SVG_NS, 'filter');
+      filter.id = LENS_FILTER_ID;
+      filter.setAttribute('x', '0%');
+      filter.setAttribute('y', '0%');
+      filter.setAttribute('width', '100%');
+      filter.setAttribute('height', '100%');
+      filter.setAttribute('filterUnits', 'objectBoundingBox');
+      filter.setAttribute('primitiveUnits', 'userSpaceOnUse');
+      filter.setAttribute('color-interpolation-filters', 'sRGB');
+
+      const mk = (tag, attrs) => {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+        return el;
+      };
+
+      const feImg = mk('feImage', {
+        id: 'sm-dj-sona-lens-map',
+        x: '0',
+        y: '0',
+        width: '100',
+        height: '100',
+        preserveAspectRatio: 'none',
+        result: 'dispMap'
+      });
+
+      // Green = 1.00x base, Red = +8% (1.08x), Blue = -8% (0.92x)
+      const dispG = mk('feDisplacementMap', {
+        in: 'SourceGraphic',
+        in2: 'dispMap',
+        scale: '0',
+        xChannelSelector: 'R',
+        yChannelSelector: 'G',
+        result: 'dispG'
+      });
+      const dispR = mk('feDisplacementMap', {
+        in: 'SourceGraphic',
+        in2: 'dispMap',
+        scale: '0',
+        xChannelSelector: 'R',
+        yChannelSelector: 'G',
+        result: 'dispR'
+      });
+      const dispB = mk('feDisplacementMap', {
+        in: 'SourceGraphic',
+        in2: 'dispMap',
+        scale: '0',
+        xChannelSelector: 'R',
+        yChannelSelector: 'G',
+        result: 'dispB'
+      });
+
+      const onlyR = mk('feColorMatrix', {
+        in: 'dispR',
+        type: 'matrix',
+        values: '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0',
+        result: 'onlyR'
+      });
+      const onlyG = mk('feColorMatrix', {
+        in: 'dispG',
+        type: 'matrix',
+        values: '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0',
+        result: 'onlyG'
+      });
+      const onlyB = mk('feColorMatrix', {
+        in: 'dispB',
+        type: 'matrix',
+        values: '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0',
+        result: 'onlyB'
+      });
+
+      const blendRG = mk('feBlend', { in: 'onlyR', in2: 'onlyG', mode: 'screen', result: 'rg' });
+      const blendRGB = mk('feBlend', { in: 'rg', in2: 'onlyB', mode: 'screen', result: 'rgb' });
+
+      // Blue channel of dispMap holds smooth wave+bevel mask so outside-ring text stays 100% untouched
+      const waveMask = mk('feColorMatrix', {
+        in: 'dispMap',
+        type: 'matrix',
+        values: '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 1 0 0',
+        result: 'waveMask'
+      });
+      const maskedRgb = mk('feComposite', {
+        in: 'rgb',
+        in2: 'waveMask',
+        operator: 'in',
+        result: 'maskedRgb'
+      });
+      const cleanBg = mk('feComposite', {
+        in: 'SourceGraphic',
+        in2: 'waveMask',
+        operator: 'out',
+        result: 'cleanBg'
+      });
+      const finalOut = mk('feComposite', {
+        in: 'maskedRgb',
+        in2: 'cleanBg',
+        operator: 'arithmetic',
+        k1: '0',
+        k2: '1',
+        k3: '1',
+        k4: '0'
+      });
+
+      [feImg, dispG, dispR, dispB, onlyR, onlyG, onlyB, blendRG, blendRGB, waveMask, maskedRgb, cleanBg, finalOut]
+        .forEach((n) => filter.appendChild(n));
+      defs.appendChild(filter);
+      svg.appendChild(defs);
+      document.body.appendChild(svg);
+
+      lensSvg = svg;
+      lensFeImg = feImg;
+      lensDispR = dispR;
+      lensDispG = dispG;
+      lensDispB = dispB;
+
+      lensMapCanvas = document.createElement('canvas');
+      lensMapCanvas.width = MAP_W;
+      lensMapCanvas.height = MAP_H;
+      lensMapCtx = lensMapCanvas.getContext('2d');
+      if (lensMapCtx && typeof lensMapCtx.createImageData === 'function') {
+        lensImgData = lensMapCtx.createImageData(MAP_W, MAP_H);
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const detectLightMode = () => {
+    try {
+      const root = document.documentElement;
+      if (root.classList && root.classList.contains('light')) return true;
+      const dtAttr = (root.getAttribute('data-theme') || root.getAttribute('data-color-mode') || '').toLowerCase();
+      if (dtAttr.includes('light')) return true;
+      if (dtAttr.includes('dark')) return false;
+      if (typeof window.getComputedStyle === 'function') {
+        const bg = window.getComputedStyle(document.body).backgroundColor || '';
+        const m = bg.match(/rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/i);
+        if (m) {
+          const lum = 0.299 * Number(m[1]) + 0.587 * Number(m[2]) + 0.114 * Number(m[3]);
+          return lum > 145;
+        }
+      }
+    } catch {}
+    return false;
+  };
+
+  const getContentPaneTarget = () => {
+    const paneEl =
+      document.querySelector('[data-testid="conversation-view"]') ||
+      document.querySelector('main') ||
+      null;
+    let rect = { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+    if (paneEl && typeof paneEl.getBoundingClientRect === 'function') {
+      const cr = paneEl.getBoundingClientRect();
+      if (cr.width > 200 && cr.height > 160) {
+        rect = {
+          left: Math.max(0, cr.left),
+          top: Math.max(0, cr.top),
+          width: Math.min(window.innerWidth - Math.max(0, cr.left), cr.width),
+          height: Math.min(window.innerHeight - Math.max(0, cr.top), cr.height)
+        };
+      }
+    }
+    return { paneEl, rect };
+  };
+
+  // Snapshot visible dividers & card borders inside the content pane once per send (no per-frame DOM queries)
+  const capturePaneBorders = (paneEl, rect) => {
+    const segments = [];
+    if (!paneEl || typeof paneEl.querySelectorAll !== 'function' || typeof window.getComputedStyle !== 'function') {
+      return segments;
+    }
+    try {
+      const nodes = paneEl.querySelectorAll(
+        'hr, [role="separator"], .surface-composer-card, pre, blockquote, table, [class*="card"], [class*="border"], [class*="divider"], [data-testid]'
+      );
+      const maxNodes = Math.min(nodes.length, 90);
+      const pL = rect.left;
+      const pT = rect.top;
+      const pR = rect.left + rect.width;
+      const pB = rect.top + rect.height;
+
+      for (let i = 0; i < maxNodes && segments.length < 64; i++) {
+        const el = nodes[i];
+        if (!el || typeof el.getBoundingClientRect !== 'function') continue;
+        const r = el.getBoundingClientRect();
+        if (r.width < 18 && r.height < 18) continue;
+        if (r.right < pL || r.left > pR || r.bottom < pT || r.top > pB) continue;
+
+        const cs = window.getComputedStyle(el);
+        const isSep = el.tagName === 'HR' || el.getAttribute('role') === 'separator';
+        const bwT = parseFloat(cs.borderTopWidth) || 0;
+        const bwB = parseFloat(cs.borderBottomWidth) || 0;
+        const bwL = parseFloat(cs.borderLeftWidth) || 0;
+        const bwR = parseFloat(cs.borderRightWidth) || 0;
+
+        if (isSep) {
+          const y = (r.top + r.bottom) * 0.5;
+          segments.push({ x1: r.left, y1: y, x2: r.right, y2: y, weight: 1.15 });
+          continue;
+        }
+        if (bwT >= 0.5 && cs.borderTopStyle !== 'none') {
+          segments.push({ x1: r.left, y1: r.top, x2: r.right, y2: r.top, weight: 1.0 });
+        }
+        if (bwB >= 0.5 && cs.borderBottomStyle !== 'none') {
+          segments.push({ x1: r.left, y1: r.bottom, x2: r.right, y2: r.bottom, weight: 1.0 });
+        }
+        if (bwL >= 0.5 && cs.borderLeftStyle !== 'none' && r.height > 24) {
+          segments.push({ x1: r.left, y1: r.top, x2: r.left, y2: r.bottom, weight: 0.85 });
+        }
+        if (bwR >= 0.5 && cs.borderRightStyle !== 'none' && r.height > 24) {
+          segments.push({ x1: r.right, y1: r.top, x2: r.right, y2: r.bottom, weight: 0.85 });
+        }
+      }
+    } catch {}
+    return segments;
+  };
+
+  const clearLensFilter = () => {
+    if (activeLensTarget) {
+      try {
+        activeLensTarget.style.filter = savedLensTargetFilter;
+      } catch {}
+      activeLensTarget = null;
+      savedLensTargetFilter = '';
+    }
+    if (lensDispG) lensDispG.setAttribute('scale', '0');
+    if (lensDispR) lensDispR.setAttribute('scale', '0');
+    if (lensDispB) lensDispB.setAttribute('scale', '0');
+  };
+
+  const updateLensDisplacementMap = (wave, radius, ringW, fadeEnv, peakScale) => {
+    if (!lensImgData || !lensMapCtx || !lensFeImg || !lensMapCanvas || typeof lensMapCanvas.toDataURL !== 'function') {
+      return;
+    }
+    const { rect, localCx, localCy } = wave;
+    const rw = Math.max(1, rect.width);
+    const rh = Math.max(1, rect.height);
+    const bevelPx = Math.min(46, Math.max(24, Math.min(rw, rh) * 0.065));
+    const bevelEdgeBand = ringW * 1.35;
+    const invRingW = 1 / Math.max(1, ringW);
+    const data = lensImgData.data;
+
+    let idx = 0;
+    for (let py = 0; py < MAP_H; py++) {
+      const y = ((py + 0.5) / MAP_H) * rh;
+      const dy = y - localCy;
+      const dTop = y;
+      const dBot = rh - y;
+
+      for (let px = 0; px < MAP_W; px++) {
+        const x = ((px + 0.5) / MAP_W) * rw;
+        const dx = x - localCx;
+        const dist = Math.hypot(dx, dy);
+
+        let dispX = 0;
+        let dispY = 0;
+        let mask = 0;
+
+        // Layer 2: Optical lens distortion — outer side stretches, inner side compresses
+        // Sampling at r_src = r + S * bell(s) makes dr/dr_src > 1 for r > R (outer stretch)
+        // and dr/dr_src < 1 for r < R (inner compress), visually pushing space outward.
+        const s = (dist - radius) * invRingW;
+        if (s > -1 && s < 1 && dist > 1) {
+          const bell = 0.5 * (1 + Math.cos(Math.PI * s));
+          const mag = bell * fadeEnv;
+          const invD = 1 / dist;
+          dispX += dx * invD * mag;
+          dispY += dy * invD * mag;
+          mask = Math.max(mask, Math.min(1, Math.pow(bell, 0.55) * 1.15));
+        }
+
+        // Layer 5: Edge glass-bevel refraction strictly inside pane boundaries
+        // When the ring hits an edge, pull samples inward so content stretches gently toward the bevel.
+        const dLeft = x;
+        const dRight = rw - x;
+        const minEdge = Math.min(dLeft, dRight, dTop, dBot);
+        if (minEdge < bevelPx) {
+          const edgeHit = Math.exp(-Math.pow((dist - radius) / bevelEdgeBand, 2));
+          if (edgeHit > 0.03) {
+            const bevelEnv = Math.pow(1 - minEdge / bevelPx, 2) * edgeHit * fadeEnv * 0.78;
+            if (dLeft < bevelPx) dispX += Math.pow(1 - dLeft / bevelPx, 2) * edgeHit * fadeEnv * 0.78;
+            if (dRight < bevelPx) dispX -= Math.pow(1 - dRight / bevelPx, 2) * edgeHit * fadeEnv * 0.78;
+            if (dTop < bevelPx) dispY += Math.pow(1 - dTop / bevelPx, 2) * edgeHit * fadeEnv * 0.78;
+            if (dBot < bevelPx) dispY -= Math.pow(1 - dBot / bevelPx, 2) * edgeHit * fadeEnv * 0.78;
+            mask = Math.max(mask, Math.min(1, bevelEnv * 2.1));
+          }
+        }
+
+        const clampedX = Math.max(-1, Math.min(1, dispX));
+        const clampedY = Math.max(-1, Math.min(1, dispY));
+        data[idx++] = Math.round(128 + clampedX * 127);
+        data[idx++] = Math.round(128 + clampedY * 127);
+        data[idx++] = Math.round(Math.max(0, Math.min(1, mask)) * 255);
+        data[idx++] = 255;
+      }
+    }
+
+    lensMapCtx.putImageData(lensImgData, 0, 0);
+    const dataUrl = lensMapCanvas.toDataURL('image/png');
+    lensFeImg.setAttribute('width', String(Math.round(rw)));
+    lensFeImg.setAttribute('height', String(Math.round(rh)));
+    lensFeImg.setAttribute('href', dataUrl);
+    try { lensFeImg.setAttributeNS(XLINK_NS, 'xlink:href', dataUrl); } catch {}
+
+    // Layer 3: Exact RGB channel separation: Green = 1.00x, Red = +8% (1.08x), Blue = -8% (0.92x)
+    const gScale = peakScale;
+    const rScale = peakScale * 1.08;
+    const bScale = peakScale * 0.92;
+    lensDispG.setAttribute('scale', gScale.toFixed(2));
+    lensDispR.setAttribute('scale', rScale.toFixed(2));
+    lensDispB.setAttribute('scale', bScale.toFixed(2));
+  };
+
+  // Draw localized specular reflection along content-pane borders & dividers as ring crosses them
+  const drawBorderReflections = (wave, radius, ringW, fadeEnv, isLight, intScale) => {
+    const segs = wave.borders;
+    if (!segs || !segs.length) return;
+    const [cLead, cMid] = wave.colors;
+    // Layer 6: Darker mode specular reflection is intentionally weaker
+    const baseStrength = isLight ? 0.56 : 0.21 * intScale;
+    const hitBand = ringW * 0.88;
+
+    fxCtx.save();
+    fxCtx.globalCompositeOperation = isLight ? 'screen' : 'lighter';
+    fxCtx.lineCap = 'round';
+
+    for (let i = 0; i < segs.length; i++) {
+      const seg = segs[i];
+      const vx = seg.x2 - seg.x1;
+      const vy = seg.y2 - seg.y1;
+      const lenSq = vx * vx + vy * vy;
+      if (lenSq < 16) continue;
+
+      // Closest point on segment to wave origin
+      const tProj = Math.max(0, Math.min(1, ((wave.ox - seg.x1) * vx + (wave.oy - seg.y1) * vy) / lenSq));
+      const qx = seg.x1 + vx * tProj;
+      const qy = seg.y1 + vy * tProj;
+      const minD = Math.hypot(qx - wave.ox, qy - wave.oy);
+      const d1 = Math.hypot(seg.x1 - wave.ox, seg.y1 - wave.oy);
+      const d2 = Math.hypot(seg.x2 - wave.ox, seg.y2 - wave.oy);
+      const maxD = Math.max(d1, d2);
+
+      if (radius + hitBand < minD || radius - hitBand > maxD) continue;
+
+      // Locate intersection highlight point(s) along the segment
+      const hitDist = Math.abs(minD - radius);
+      const len = Math.sqrt(lenSq);
+      const ux = vx / len;
+      const uy = vy / len;
+
+      const drawGlintAt = (gx, gy, env) => {
+        const a = env * fadeEnv * baseStrength * seg.weight;
+        if (a < 0.015) return;
+        const halfSpan = Math.min(len * 0.5, 58 + ringW * 0.35);
+        const ax = gx - ux * halfSpan;
+        const ay = gy - uy * halfSpan;
+        const bx = gx + ux * halfSpan;
+        const by = gy + uy * halfSpan;
+        const grad = fxCtx.createLinearGradient(ax, ay, bx, by);
+        grad.addColorStop(0, rgba(cMid, 0));
+        grad.addColorStop(0.35, rgba(cLead, a * 0.72));
+        grad.addColorStop(0.50, isLight ? `rgba(255,255,255,${Math.min(0.85, a * 1.25).toFixed(4)})` : rgba(cLead, Math.min(0.45, a * 1.15)));
+        grad.addColorStop(0.65, rgba(cLead, a * 0.72));
+        grad.addColorStop(1, rgba(cMid, 0));
+        fxCtx.strokeStyle = grad;
+        fxCtx.lineWidth = isLight ? 1.8 : 1.25;
+        fxCtx.beginPath();
+        fxCtx.moveTo(ax, ay);
+        fxCtx.lineTo(bx, by);
+        fxCtx.stroke();
+      };
+
+      if (radius >= minD) {
+        const offset = Math.sqrt(Math.max(0, radius * radius - minD * minD));
+        const pPlus = tProj * len + offset;
+        const pMinus = tProj * len - offset;
+        if (pPlus >= 0 && pPlus <= len) {
+          drawGlintAt(seg.x1 + ux * pPlus, seg.y1 + uy * pPlus, 1.0);
+        }
+        if (offset > 14 && pMinus >= 0 && pMinus <= len) {
+          drawGlintAt(seg.x1 + ux * pMinus, seg.y1 + uy * pMinus, 1.0);
+        }
+      } else if (hitDist < hitBand) {
+        const env = Math.cos((hitDist / hitBand) * Math.PI * 0.5);
+        drawGlintAt(qx, qy, env);
+      }
+    }
+    fxCtx.restore();
+  };
+
+  // Draw subtle chamfered glass-bevel edge sheen strictly inside content pane when ring reaches edges
+  const drawEdgeBevelSheen = (wave, radius, ringW, fadeEnv, isLight, intScale) => {
+    const { rect, ox, oy } = wave;
+    const [c0, c1] = wave.colors;
+    const bevelBand = ringW * 1.25;
+    const bevelW = 16;
+    const alphaScale = (isLight ? 0.24 : 0.20 * intScale) * fadeEnv;
+    if (alphaScale < 0.01) return;
+
+    fxCtx.save();
+    fxCtx.globalCompositeOperation = isLight ? 'multiply' : 'screen';
+
+    // Top edge
+    const dTop = Math.abs(oy - rect.top);
+    if (Math.abs(radius - dTop) < bevelBand) {
+      const hit = Math.cos(((radius - dTop) / bevelBand) * Math.PI * 0.5);
+      const g = fxCtx.createLinearGradient(0, rect.top, 0, rect.top + bevelW);
+      g.addColorStop(0, rgba(c0, alphaScale * hit));
+      g.addColorStop(1, rgba(c1, 0));
+      fxCtx.fillStyle = g;
+      fxCtx.fillRect(rect.left, rect.top, rect.width, bevelW);
+    }
+    // Bottom edge
+    const dBot = Math.abs(rect.top + rect.height - oy);
+    if (Math.abs(radius - dBot) < bevelBand) {
+      const hit = Math.cos(((radius - dBot) / bevelBand) * Math.PI * 0.5);
+      const g = fxCtx.createLinearGradient(0, rect.top + rect.height, 0, rect.top + rect.height - bevelW);
+      g.addColorStop(0, rgba(c0, alphaScale * hit));
+      g.addColorStop(1, rgba(c1, 0));
+      fxCtx.fillStyle = g;
+      fxCtx.fillRect(rect.left, rect.top + rect.height - bevelW, rect.width, bevelW);
+    }
+    // Left edge
+    const dLeft = Math.abs(ox - rect.left);
+    if (Math.abs(radius - dLeft) < bevelBand) {
+      const hit = Math.cos(((radius - dLeft) / bevelBand) * Math.PI * 0.5);
+      const g = fxCtx.createLinearGradient(rect.left, 0, rect.left + bevelW, 0);
+      g.addColorStop(0, rgba(c0, alphaScale * hit));
+      g.addColorStop(1, rgba(c1, 0));
+      fxCtx.fillStyle = g;
+      fxCtx.fillRect(rect.left, rect.top, bevelW, rect.height);
+    }
+    // Right edge
+    const dRight = Math.abs(rect.left + rect.width - ox);
+    if (Math.abs(radius - dRight) < bevelBand) {
+      const hit = Math.cos(((radius - dRight) / bevelBand) * Math.PI * 0.5);
+      const g = fxCtx.createLinearGradient(rect.left + rect.width, 0, rect.left + rect.width - bevelW, 0);
+      g.addColorStop(0, rgba(c0, alphaScale * hit));
+      g.addColorStop(1, rgba(c1, 0));
+      fxCtx.fillStyle = g;
+      fxCtx.fillRect(rect.left + rect.width - bevelW, rect.top, bevelW, rect.height);
+    }
+
+    fxCtx.restore();
+  };
+
+  const triggerSendWave = (originEl = null) => {
+    if (reduceMotion) return;
+    const { paneEl, rect } = getContentPaneTarget();
+    const card = originEl || document.querySelector('.surface-composer-card');
+    let ox = rect.left + rect.width * 0.5;
+    let oy = rect.top + rect.height * 0.86;
+    if (card && typeof card.getBoundingClientRect === 'function') {
+      const br = card.getBoundingClientRect();
+      if (br.width > 16 && br.height > 16) {
+        ox = Math.max(rect.left + 20, Math.min(rect.left + rect.width - 20, br.left + br.width * 0.5));
+        oy = Math.max(rect.top + 20, Math.min(rect.top + rect.height - 20, br.top + br.height * 0.5));
+      }
+    }
+
+    const localCx = ox - rect.left;
+    const localCy = oy - rect.top;
+    const maxR = Math.max(
+      Math.hypot(localCx, localCy),
+      Math.hypot(rect.width - localCx, localCy),
+      Math.hypot(localCx, rect.height - localCy),
+      Math.hypot(rect.width - localCx, rect.height - localCy)
+    ) + 72;
+
+    const cfg = FORMS[currentForm];
+    const colors = cfg.sendRingColors || [cfg.c3, cfg.c1, cfg.c2, cfg.c1];
+
+    // Keep at most 2 overlapping waves for clean optical clarity
+    if (sendWaves.length >= 2) sendWaves.shift();
+    sendWaves.push({
+      form: currentForm,
+      colors,
+      paneEl,
+      rect,
+      ox,
+      oy,
+      localCx,
+      localCy,
+      maxR,
+      progress: 0,
+      dur: currentForm === 'kinetic' ? 0.82 : (currentForm === 'ethereal' ? 1.05 : 0.92),
+      borders: capturePaneBorders(paneEl, rect)
+    });
+
+    if (paneEl && ensureLensFilter()) {
+      if (activeLensTarget !== paneEl) {
+        clearLensFilter();
+        activeLensTarget = paneEl;
+        savedLensTargetFilter = paneEl.style.filter || '';
+      }
+      paneEl.style.filter = `url(#${LENS_FILTER_ID})`;
+    }
+  };
+
+  const drawSonaUltAndMarquee = (dt = 0.016) => {
     fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    if (!sendWaves.length) {
+      if (activeLensTarget) clearLensFilter();
+      return;
+    }
+
+    const isLight = detectLightMode();
+    const preset = INTENSITY_PRESETS[currentIntensity] || INTENSITY_PRESETS.office;
+    const intScale = preset.auraScale || 1.0;
+
+    // Render every active wave's visual rings + edge bevel + border reflections clipped strictly to content pane
+    let leadWave = null;
+    let leadRadius = 0;
+    let leadRingW = 72;
+    let leadFade = 0;
+
+    for (let i = sendWaves.length - 1; i >= 0; i--) {
+      const wave = sendWaves[i];
+      wave.progress += dt / wave.dur;
+      if (wave.progress >= 1) {
+        sendWaves.splice(i, 1);
+        continue;
+      }
+
+      const p = wave.progress;
+      const ease = 1 - Math.pow(1 - p, 2.55);
+      const radius = 24 + ease * (wave.maxR - 24);
+      const ringW = 58 + ease * 56;
+      const rise = Math.sin(Math.min(1, p * 4.5) * Math.PI * 0.5);
+      const fadeEnv = rise * Math.pow(1 - p, 1.28);
+
+      // Latest wave drives the live SVG optical lens displacement map
+      if (!leadWave) {
+        leadWave = wave;
+        leadRadius = radius;
+        leadRingW = ringW;
+        leadFade = fadeEnv;
+      }
+
+      const { rect, ox, oy, colors } = wave;
+      const [c0, c1, c2, c3] = colors;
+
+      fxCtx.save();
+      // Layer 5 strict boundary clip: wave only expands inside the content pane (window frame untouched)
+      fxCtx.beginPath();
+      fxCtx.rect(rect.left, rect.top, rect.width, rect.height);
+      fxCtx.clip();
+
+      // Layer 4: 4-band smooth color ring (light mode = tint via multiply; dark mode = glow via screen)
+      const innerR = Math.max(0, radius - ringW * 1.08);
+      const outerR = radius + ringW * 1.08;
+      const ringAlpha = (isLight ? 0.34 : 0.36 * Math.min(1.22, 0.72 + intScale * 0.36)) * fadeEnv;
+
+      fxCtx.globalCompositeOperation = isLight ? 'multiply' : 'screen';
+      const rg = fxCtx.createRadialGradient(ox, oy, innerR, ox, oy, outerR);
+      rg.addColorStop(0.00, rgba(c3, 0));
+      rg.addColorStop(0.18, rgba(c3, ringAlpha * 0.52));  // Band 4 (inner trail)
+      rg.addColorStop(0.38, rgba(c2, ringAlpha * 0.86));  // Band 3
+      rg.addColorStop(0.58, rgba(c1, ringAlpha * 0.96));  // Band 2
+      rg.addColorStop(0.78, rgba(c0, ringAlpha * 0.78));  // Band 1 (outer lead)
+      rg.addColorStop(0.92, rgba(c0, ringAlpha * 0.24));
+      rg.addColorStop(1.00, rgba(c0, 0));
+
+      fxCtx.fillStyle = rg;
+      fxCtx.fillRect(rect.left, rect.top, rect.width, rect.height);
+
+      // Subtle optical refraction crest shimmer in dark mode (or crisp tint edge in light mode)
+      if (!isLight) {
+        fxCtx.globalCompositeOperation = 'lighter';
+        fxCtx.strokeStyle = rgba(c0, Math.min(0.32, ringAlpha * 0.58));
+        fxCtx.lineWidth = 1.6;
+        fxCtx.beginPath();
+        fxCtx.arc(ox, oy, radius + ringW * 0.14, 0, Math.PI * 2);
+        fxCtx.stroke();
+      }
+
+      // Layer 5 subtle glass-bevel edge sheen inside pane bounds
+      drawEdgeBevelSheen(wave, radius, ringW, fadeEnv, isLight, intScale);
+
+      // Layer 6 localized border & divider specular reflection
+      drawBorderReflections(wave, radius, ringW, fadeEnv, isLight, intScale);
+
+      fxCtx.restore();
+    }
+
+    if (leadWave && activeLensTarget) {
+      // Peak displacement kept crisp & readable (~14–21px depending on intensity gear)
+      const peakScale = (14 + 6 * Math.min(1.2, intScale)) * leadFade;
+      updateLensDisplacementMap(leadWave, leadRadius, leadRingW, leadFade, peakScale);
+    } else if (activeLensTarget) {
+      clearLensFilter();
+    }
   };
 
   const paintComposerTheme = () => {
@@ -1392,6 +2045,7 @@
     hEl.style.opacity = op;
   };
 
+  let prevTickTs = 0;
   const tick = (ts) => {
     if (destroyed) return;
     rafId = requestAnimationFrame(tick);
@@ -1399,7 +2053,10 @@
 
     const cfg = FORMS[currentForm];
     const t = ts * 0.001;
-    // 1. Per-form physics response (Kinetic agile / Concussive bassy / Ethereal floaty)
+    const frameDt = prevTickTs ? Math.min(0.05, Math.max(0.001, t - prevTickTs)) : 0.016;
+    prevTickTs = t;
+
+    // 1. Per-form physics response (Kinetic agile / Concussive bassy / Ethereal floaty / Prism elastic)
     energy *= cfg.decay;
     if (energy < 0.003) energy = 0;
 
@@ -1414,13 +2071,7 @@
     drawBackground(reduceMotion ? 0 : t, e);
     applyHostWave(e);
     if (!reduceMotion) {
-      drawSonaUltAndMarquee(
-        lastFrameTs ? Math.min(0.05, 0.016) : 0.016,
-        flowPhase,
-        lerpRgb(dispC1, cycleGemini(flowPhase, 0.0), thinkBlend * 0.65),
-        lerpRgb(dispC2, cycleGemini(flowPhase, 1.1), thinkBlend * 0.65),
-        lerpRgb(dispC3, cycleGemini(flowPhase, 2.2), thinkBlend * 0.65)
-      );
+      drawSonaUltAndMarquee(frameDt);
     }
   };
   rafId = requestAnimationFrame(tick);
@@ -1608,6 +2259,7 @@
     if (e.key === 'Enter' && !e.shiftKey) {
       lastAt = performance.now();
       impulse(0.14, 0.4, true);
+      triggerSendWave();
       playFormChime(currentForm, true);
       return;
     }
@@ -1620,6 +2272,7 @@
     const btn = e.target && e.target.closest && e.target.closest('[data-testid="send-button"]');
     if (btn) {
       impulse(0.14, 0.4, true);
+      triggerSendWave(btn);
       playFormChime(currentForm, true);
     }
   };
@@ -1677,6 +2330,9 @@
     setIntensity(lvl) {
       if (INTENSITY_PRESETS[lvl]) setIntensityLevel(lvl);
     },
+    triggerSendWave(originEl) {
+      triggerSendWave(originEl || null);
+    },
     getState() {
       return { form: currentForm, intensity: currentIntensity, soundOn };
     },
@@ -1704,6 +2360,9 @@
         hEl.style.willChange = '';
         hEl.style.transition = '';
       }
+      sendWaves.length = 0;
+      clearLensFilter();
+      if (lensSvg) { lensSvg.remove(); lensSvg = null; }
       cleanupLegacyPulse();
       const ph2 = document.querySelector('#ag-prism-pulse-bar, [data-ag-prism-pulse-bar]');
       if (ph2 && ph2.shadowRoot) {
