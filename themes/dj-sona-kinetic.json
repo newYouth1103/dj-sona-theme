@@ -1,0 +1,49 @@
+{
+  "id": "dj-sona-kinetic",
+  "label": "DJ Sona Kinetic",
+  "mode": "dark",
+  "seeds": {
+    "background": "#070C16",
+    "foreground": "#E3F2FD",
+    "primary": "#38BDF8",
+    "primaryForeground": "#06101B",
+    "codeForeground": "#7DD3FC",
+    "sidebar": "#050911",
+    "card": "#0D1524",
+    "homeGlow": "#00D4FF24",
+    "border": "#1E3A5F78",
+    "cardBorder": "#25507D94",
+    "link": "#52C7FF",
+    "success": "#38DFB0",
+    "warning": "#F5C45E",
+    "error": "#F26D7D",
+    "sidebarStrong": "#03060C",
+    "cardStrong": "#111C30",
+    "borderStrong": "#38BDF866",
+    "cardBorderStrong": "#38BDF880"
+  },
+  "syntax": {
+    "comment": "#6D8BA8",
+    "punctuation": "#84A5C7",
+    "property": "#67D5FA",
+    "deleted": "#F26D7D",
+    "inserted": "#38DFB0",
+    "tag": "#53B5FF",
+    "constant": "#F5C45E",
+    "number": "#F5C45E",
+    "string": "#5FE3C2",
+    "attrName": "#82C8FA",
+    "builtin": "#38BDF8",
+    "operator": "#8AA8C7",
+    "variable": "#D6ECFF",
+    "attrValue": "#5FE3C2",
+    "keyword": "#8CA8FF",
+    "function": "#4FC3F7",
+    "className": "#56E0E8",
+    "regex": "#C49BFF"
+  },
+  "wallpapers": {
+    "home": { "src": "assets/kinetic-home.svg", "rendering": "auto", "opacity": 0.92 },
+    "chat": { "src": "assets/kinetic-chat.svg", "rendering": "auto", "opacity": 0.58 }
+  }
+}

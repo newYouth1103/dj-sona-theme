@@ -1,0 +1,49 @@
+{
+  "id": "dj-sona-ethereal",
+  "label": "DJ Sona Ethereal",
+  "mode": "dark",
+  "seeds": {
+    "background": "#0E0E16",
+    "foreground": "#ECEAF5",
+    "primary": "#9E96CC",
+    "primaryForeground": "#11101C",
+    "codeForeground": "#BDB7DF",
+    "sidebar": "#0A0A11",
+    "card": "#151520",
+    "homeGlow": "#9E96CC1E",
+    "border": "#2E2E4578",
+    "cardBorder": "#3D3D5C94",
+    "link": "#AEA7DA",
+    "success": "#6FBDA8",
+    "warning": "#DBBA7A",
+    "error": "#D6829A",
+    "sidebarStrong": "#07070C",
+    "cardStrong": "#1C1C2B",
+    "borderStrong": "#9E96CC55",
+    "cardBorderStrong": "#9E96CC70"
+  },
+  "syntax": {
+    "comment": "#8C7DA8",
+    "punctuation": "#A898C7",
+    "property": "#C8A6FF",
+    "deleted": "#F47BA6",
+    "inserted": "#5BD9BE",
+    "tag": "#DF8FF2",
+    "constant": "#F5C276",
+    "number": "#F5C276",
+    "string": "#8CE0D4",
+    "attrName": "#D0B2FF",
+    "builtin": "#B68CFF",
+    "operator": "#AA9BC9",
+    "variable": "#ECE5F8",
+    "attrValue": "#8CE0D4",
+    "keyword": "#EC8FD4",
+    "function": "#9EB8FF",
+    "className": "#7EDCE8",
+    "regex": "#F79AC2"
+  },
+  "wallpapers": {
+    "home": { "src": "assets/ethereal-home.svg", "rendering": "auto", "opacity": 0.92 },
+    "chat": { "src": "assets/ethereal-chat.svg", "rendering": "auto", "opacity": 0.58 }
+  }
+}

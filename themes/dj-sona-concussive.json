@@ -1,0 +1,49 @@
+{
+  "id": "dj-sona-concussive",
+  "label": "DJ Sona Concussive",
+  "mode": "dark",
+  "seeds": {
+    "background": "#121010",
+    "foreground": "#F0EAE6",
+    "primary": "#C9956C",
+    "primaryForeground": "#17110C",
+    "codeForeground": "#DDB595",
+    "sidebar": "#0D0B0B",
+    "card": "#1A1717",
+    "homeGlow": "#C9956C1E",
+    "border": "#3B312C78",
+    "cardBorder": "#4D3F3894",
+    "link": "#D6A782",
+    "success": "#73BA9D",
+    "warning": "#DFB26B",
+    "error": "#D97C82",
+    "sidebarStrong": "#090808",
+    "cardStrong": "#221E1E",
+    "borderStrong": "#C9956C55",
+    "cardBorderStrong": "#C9956C70"
+  },
+  "syntax": {
+    "comment": "#9E7E85",
+    "punctuation": "#BA99A0",
+    "property": "#F79D7E",
+    "deleted": "#FF6472",
+    "inserted": "#5AD4A4",
+    "tag": "#F26B5B",
+    "constant": "#F7B955",
+    "number": "#F7B955",
+    "string": "#F2C38B",
+    "attrName": "#F5A88C",
+    "builtin": "#FF8566",
+    "operator": "#C29EA6",
+    "variable": "#F5E4E7",
+    "attrValue": "#F2C38B",
+    "keyword": "#FF7A94",
+    "function": "#FF986B",
+    "className": "#F5C06B",
+    "regex": "#E38FD0"
+  },
+  "wallpapers": {
+    "home": { "src": "assets/concussive-home.svg", "rendering": "auto", "opacity": 0.90 },
+    "chat": { "src": "assets/concussive-chat.svg", "rendering": "auto", "opacity": 0.54 }
+  }
+}

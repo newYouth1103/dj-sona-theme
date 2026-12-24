@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" width="1600" height="900">
+  <style>
+    .nebA { fill: url(#g1); transform-box: fill-box; transform-origin: center; animation: driftA 18s ease-in-out infinite; }
+    .nebB { fill: url(#g2); transform-box: fill-box; transform-origin: center; animation: driftB 23s ease-in-out infinite; }
+    .nebC { fill: url(#g3); transform-box: fill-box; transform-origin: center; animation: driftA 27s ease-in-out infinite; animation-delay: -8s; }
+    .ring { fill: none; stroke: #C8A6FF; stroke-width: 0.85; opacity: 0.056; }
+    .ringDash { fill: none; stroke: #B68CFF; stroke-width: 0.75; stroke-dasharray: 6 14; opacity: 0.074; transform-origin: 800px 210px; animation: spin 95s linear infinite; }
+    .ringPulse { fill: none; stroke: #EC8FD4; stroke-width: 0.9; transform-origin: 800px 210px; animation: pulse 14s ease-in-out infinite; }
+    .horizon { stroke: url(#lineGrad); stroke-width: 1; opacity: 0.136; }
+    .wave { fill: none; stroke: url(#waveGrad); stroke-width: 1.1; opacity: 0.112; animation: waveShift 16s ease-in-out infinite; }
+    .wave2 { fill: none; stroke: url(#waveGrad); stroke-width: 0.8; opacity: 0.074; animation: waveShift 22s ease-in-out infinite; animation-delay: -6s; }
+    @keyframes driftA {
+      0%, 100% { transform: scale(1) translate3d(0px, 0px, 0px); opacity: 0.223; }
+      50%      { transform: scale(1.07) translate3d(24px, -14px, 0px); opacity: 0.322; }
+    }
+    @keyframes driftB {
+      0%, 100% { transform: scale(1) translate3d(0px, 0px, 0px); opacity: 0.174; }
+      50%      { transform: scale(1.08) translate3d(-26px, 16px, 0px); opacity: 0.273; }
+    }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes pulse {
+      0%, 100% { transform: scale(0.96); opacity: 0.025; }
+      50%      { transform: scale(1.04); opacity: 0.081; }
+    }
+    @keyframes waveShift {
+      0%, 100% { transform: translateY(0px); }
+      50%      { transform: translateY(-10px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .nebA, .nebB, .nebC, .ringDash, .ringPulse, .wave, .wave2 { animation: none; }
+    }
+  </style>
+  <defs>
+    <radialGradient id="g1" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#B68CFF" stop-opacity="0.46"/>
+      <stop offset="55%" stop-color="#B68CFF" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#B68CFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="g2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#EC8FD4" stop-opacity="0.42"/>
+      <stop offset="55%" stop-color="#EC8FD4" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#EC8FD4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="g3" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#7DA8FF" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#7DA8FF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#B68CFF" stop-opacity="0"/>
+      <stop offset="30%" stop-color="#B68CFF" stop-opacity="0.65"/>
+      <stop offset="50%" stop-color="#EC8FD4" stop-opacity="0.85"/>
+      <stop offset="70%" stop-color="#7DA8FF" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#7DA8FF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="waveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#EC8FD4" stop-opacity="0"/>
+      <stop offset="25%" stop-color="#B68CFF" stop-opacity="0.8"/>
+      <stop offset="50%" stop-color="#7DA8FF" stop-opacity="0.9"/>
+      <stop offset="75%" stop-color="#EC8FD4" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#B68CFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="fadeMask" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1"/>
+      <stop offset="48%" stop-color="#FFFFFF" stop-opacity="0.72"/>
+      <stop offset="76%" stop-color="#FFFFFF" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="bottomFade">
+      <rect x="0" y="0" width="1600" height="900" fill="url(#fadeMask)"/>
+    </mask>
+  </defs>
+
+  <g mask="url(#bottomFade)">
+    <ellipse class="nebA" cx="500" cy="150" rx="520" ry="250"/>
+    <ellipse class="nebB" cx="1120" cy="175" rx="490" ry="240"/>
+    <ellipse class="nebC" cx="800" cy="95" rx="400" ry="180"/>
+
+    <circle class="ring" cx="800" cy="210" r="220"/>
+    <circle class="ringPulse" cx="800" cy="210" r="300"/>
+    <circle class="ringDash" cx="800" cy="210" r="380"/>
+    <circle class="ring" cx="800" cy="210" r="490"/>
+
+    <line class="horizon" x1="120" y1="210" x2="1480" y2="210"/>
+    <path class="wave" d="M0,260 C240,185 480,335 800,260 C1120,185 1360,335 1600,260"/>
+    <path class="wave2" d="M0,295 C280,350 540,220 800,285 C1060,350 1320,220 1600,295"/>
+  </g>
+</svg>
