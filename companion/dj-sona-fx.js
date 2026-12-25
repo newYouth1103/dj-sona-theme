@@ -3,7 +3,7 @@
 // 2. Live output-state breathing beat lamp inside the 4-dot switcher
 // 3. 3-level intensity gear (Focus / Office [default] / Stage) with Prism vertical wave curtains
 // 4. Optional zero-asset Web Audio synth chimes (default OFF; toggle in bottom-right dock)
-// 5. Ultra-clean ambient mist + Ethereal organza/harp bottom field & 3D particle dot-wave
+// 5. Ultra-clean ambient mist + damped native 3D particle dot-wave sync
 // Privacy-first: ONLY reacts to keystroke timing; NEVER reads or logs any typed characters.
 (() => {
   'use strict';
@@ -2554,289 +2554,11 @@
     kind: idx % 5
   }));
 
-  // ── Ethereal Restrained Sculptural Bottom Field (organza silk ribbons + plucked Ethwahl harp strings + optical bokeh) ──
-  let etherealWeight = currentForm === 'ethereal' ? 1 : 0;
-  let etherealPhase = 0;
-  let etherealAmbientTimer = 1.6;
-  let etherealSendFlash = 0;
-
-  const etherealStrings = Array.from({ length: 5 }, (_, i) => ({
-    amp: 0.06 + (i % 2) * 0.04,
-    phase: i * 1.15,
-    freq: 2.1 + i * 0.42,
-    beadU: (i * 0.21 + 0.12) % 1,
-    beadDir: i % 2 === 0 ? 1 : -1
-  }));
-  const etherealBokeh = Array.from({ length: 14 }, (_, i) => ({
-    x: 0.08 + Math.random() * 0.84,
-    y: 0.16 + Math.random() * 0.76,
-    r: i < 5 ? (9 + Math.random() * 13) : (1.3 + Math.random() * 2.2),
-    isOrb: i < 5,
-    vx: (Math.random() - 0.5) * 0.012,
-    vy: -(0.006 + Math.random() * 0.013),
-    p: Math.random() * Math.PI * 2,
-    col: i % 4
-  }));
-
-  const triggerBottomImpulse = (strength = 0.5, isSend = false) => {
-    if (reduceMotion || currentForm !== 'ethereal') return;
-    if (isSend) etherealSendFlash = Math.min(1, etherealSendFlash + 0.78);
-    const s = Math.max(0.18, Math.min(1.15, strength));
-    if (isSend) {
-      for (let i = 0; i < etherealStrings.length; i++) {
-        etherealStrings[i].amp = Math.min(1.05, etherealStrings[i].amp + 0.55);
-      }
-    } else {
-      const st = etherealStrings[Math.floor(Math.random() * etherealStrings.length)];
-      st.amp = Math.min(1.0, st.amp + 0.48 * s);
-    }
-  };
-
-  // Smoothly tracked composer card anchor for Ethereal (queried at ~8 Hz to avoid layout thrashing)
-  let lastAnchorCheckMs = 0;
-  let anchorInit = false;
-  const targetAnchor = { x: 0, y: 0, w: 640, h: 86 };
-  const smoothAnchor = { x: 0, y: 0, w: 640, h: 86 };
-
-  const syncComposerAnchor = (pane, dt) => {
-    const now = performance.now();
-    if (!anchorInit || now - lastAnchorCheckMs > 120) {
-      lastAnchorCheckMs = now;
-      const { paneL, paneW } = pane;
-      const fallbackW = Math.min(paneW * 0.78, 740);
-      let nx = paneL + (paneW - fallbackW) * 0.5;
-      let ny = h - 114;
-      let nw = fallbackW;
-      let nh = 86;
-
-      try {
-        const card = document.querySelector('.surface-composer-card');
-        if (card) {
-          const cr = card.getBoundingClientRect();
-          if (cr.width > 180 && cr.height > 28 && cr.bottom > h * 0.60 && cr.top < h + 40) {
-            nx = cr.left;
-            ny = cr.top;
-            nw = cr.width;
-            nh = cr.height;
-          }
-        }
-      } catch {}
-
-      targetAnchor.x = nx;
-      targetAnchor.y = ny;
-      targetAnchor.w = nw;
-      targetAnchor.h = nh;
-
-      if (!anchorInit) {
-        anchorInit = true;
-        smoothAnchor.x = nx;
-        smoothAnchor.y = ny;
-        smoothAnchor.w = nw;
-        smoothAnchor.h = nh;
-      }
-    }
-
-    const k = Math.min(1, dt * 12);
-    smoothAnchor.x += (targetAnchor.x - smoothAnchor.x) * k;
-    smoothAnchor.y += (targetAnchor.y - smoothAnchor.y) * k;
-    smoothAnchor.w += (targetAnchor.w - smoothAnchor.w) * k;
-    smoothAnchor.h += (targetAnchor.h - smoothAnchor.h) * k;
-    return smoothAnchor;
-  };
-
-  const drawBottomEthereal = (pane, card, p, act, alphaMul, ampMul, weight, colA, colB) => {
+  // Clean-room standalone DJ Sona Bottom 3D Perspective Particle Wave Field (single RAF, zero extra canvas)
+  const drawBottomAuraWave = (dt, e, pane, colA, colB, colC, auraScale) => {
     const { paneL, paneW } = pane;
-    const cx = card.x + card.w * 0.5;
-    const midY = Math.min(h - 24, card.y + card.h * 0.78);
-    const aScale = alphaMul * weight;
+    if (paneW < 120 || h < 200) return;
 
-    const base = FORMS.ethereal.particleColors;
-    const thinkTint = thinkBlend * 0.22;
-    const pal = thinkTint > 0.01
-      ? [base[0], base[1], lerpRgb(base[2], colA, thinkTint), lerpRgb(base[3], colB, thinkTint), base[4]]
-      : base;
-
-    // 1. Opalescent twilight volumetric drift
-    ctx.globalCompositeOperation = 'screen';
-    const rM = Math.min(350, Math.max(paneW * 0.35, 220));
-    const mx1 = cx - paneW * 0.18 + Math.sin(p * 0.30) * 28;
-    const m1 = ctx.createRadialGradient(mx1, midY + 22, 0, mx1, midY + 22, rM);
-    m1.addColorStop(0, rgba(pal[1], Math.min(0.16, (0.115 + act * 0.075) * aScale)));
-    m1.addColorStop(0.55, rgba(pal[0], 0.042 * aScale));
-    m1.addColorStop(1, rgba(pal[0], 0));
-    ctx.fillStyle = m1;
-    ctx.fillRect(paneL, Math.max(0, midY + 22 - rM), paneW, rM + 20);
-
-    const mx2 = cx + paneW * 0.20 + Math.cos(p * 0.26) * 26;
-    const m2 = ctx.createRadialGradient(mx2, midY + 16, 0, mx2, midY + 16, rM * 0.94);
-    m2.addColorStop(0, rgba(pal[2], Math.min(0.15, (0.105 + act * 0.072) * aScale)));
-    m2.addColorStop(0.55, rgba(pal[3], 0.036 * aScale));
-    m2.addColorStop(1, rgba(pal[3], 0));
-    ctx.fillStyle = m2;
-    ctx.fillRect(paneL, Math.max(0, midY + 16 - rM), paneW, rM + 20);
-
-    // 2. 3-Layer Translucent Glass-Organza Silk Ribbons w/ Pearlescent Caustic Edges
-    const steps = paneW > 960 ? 72 : 56;
-    const ribbons = [
-      { f1: 2.2, sp1: 0.62, amp: 20, thick: 22, yOff: 10, cA: pal[1], cB: pal[2], cEdge: pal[4], a: 0.145 },
-      { f1: 3.0, sp1: -0.48, amp: 16, thick: 18, yOff: 2,  cA: pal[3], cB: pal[1], cEdge: pal[2], a: 0.130 },
-      { f1: 1.8, sp1: 0.38, amp: 13, thick: 15, yOff: 18, cA: pal[2], cB: pal[3], cEdge: pal[4], a: 0.110 }
-    ];
-
-    for (let r = 0; r < ribbons.length; r++) {
-      const rb = ribbons[r];
-      const topPts = [];
-      const botPts = [];
-      for (let k = 0; k <= steps; k++) {
-        const u = k / steps;
-        const env = Math.pow(Math.sin(u * Math.PI), 0.70);
-        const twist = Math.sin(u * Math.PI * (rb.f1 * 1.4) + p * rb.sp1 * 1.25 + r * 1.7);
-        const cyR = midY + rb.yOff + Math.sin(u * Math.PI * rb.f1 + p * rb.sp1 + r) * (rb.amp + act * 9) * ampMul * env;
-        const halfH = (3.5 + (0.5 + 0.5 * twist) * rb.thick) * env;
-        topPts.push([paneL + u * paneW, cyR - halfH]);
-        botPts.push([paneL + u * paneW, cyR + halfH]);
-      }
-
-      ctx.globalCompositeOperation = 'screen';
-      ctx.beginPath();
-      for (let k = 0; k <= steps; k++) {
-        if (k === 0) ctx.moveTo(topPts[k][0], topPts[k][1]);
-        else ctx.lineTo(topPts[k][0], topPts[k][1]);
-      }
-      for (let k = steps; k >= 0; k--) {
-        ctx.lineTo(botPts[k][0], botPts[k][1]);
-      }
-      ctx.closePath();
-      const rg = ctx.createLinearGradient(paneL, 0, paneL + paneW, 0);
-      const ra = rb.a * (0.85 + act * 0.40) * aScale;
-      rg.addColorStop(0, rgba(rb.cA, 0));
-      rg.addColorStop(0.24, rgba(rb.cA, ra));
-      rg.addColorStop(0.54, rgba(rb.cB, ra * 1.12));
-      rg.addColorStop(0.82, rgba(rb.cA, ra * 0.78));
-      rg.addColorStop(1, rgba(rb.cB, 0));
-      ctx.fillStyle = rg;
-      ctx.fill();
-
-      ctx.globalCompositeOperation = 'lighter';
-      for (let idx = 0; idx < 2; idx++) {
-        const pts = idx === 0 ? topPts : botPts;
-        ctx.beginPath();
-        for (let k = 0; k <= steps; k++) {
-          if (k === 0) ctx.moveTo(pts[k][0], pts[k][1]);
-          else ctx.lineTo(pts[k][0], pts[k][1]);
-        }
-        const eg = ctx.createLinearGradient(paneL, 0, paneL + paneW, 0);
-        const ea = (idx === 0 ? 0.28 : 0.15) * (0.82 + act * 0.44) * aScale;
-        eg.addColorStop(0, rgba(rb.cEdge, 0));
-        eg.addColorStop(0.22, rgba(rb.cA, ea * 0.76));
-        eg.addColorStop(0.50, rgba(pal[4], ea * 1.10));
-        eg.addColorStop(0.78, rgba(rb.cB, ea * 0.76));
-        eg.addColorStop(1, rgba(rb.cEdge, 0));
-        ctx.strokeStyle = eg;
-        ctx.lineWidth = idx === 0 ? 1.05 : 0.65;
-        ctx.stroke();
-      }
-    }
-
-    // 3. 5 Plucked Ethwahl Harp-String Filaments + Gliding Moonlight Pearl Beads
-    ctx.globalCompositeOperation = 'lighter';
-    for (let s = 0; s < etherealStrings.length; s++) {
-      const st = etherealStrings[s];
-      const baseY = midY - 14 + s * 11;
-      const vib = Math.sin(p * 10.5 + st.phase) * st.amp * 8.0 * ampMul;
-
-      ctx.beginPath();
-      for (let k = 0; k <= 44; k++) {
-        const u = k / 44;
-        const env = Math.sin(u * Math.PI);
-        const drift = Math.sin(u * Math.PI * st.freq + p * 0.72 + st.phase) * 2.8 * env;
-        const y = baseY + drift + vib * Math.sin(u * Math.PI * (1 + (s % 2))) * env;
-        const x = paneL + u * paneW;
-        if (k === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      const col = s % 2 === 0 ? pal[4] : pal[2];
-      const sa = (0.095 + st.amp * 0.24 + act * 0.065) * aScale;
-      const sg = ctx.createLinearGradient(paneL, 0, paneL + paneW, 0);
-      sg.addColorStop(0, rgba(col, 0));
-      sg.addColorStop(0.22, rgba(col, sa * 0.68));
-      sg.addColorStop(0.50, rgba(pal[4], sa * 1.15));
-      sg.addColorStop(0.78, rgba(col, sa * 0.68));
-      sg.addColorStop(1, rgba(col, 0));
-      ctx.strokeStyle = sg;
-      ctx.lineWidth = 0.68 + st.amp * 0.45;
-      ctx.stroke();
-
-      if (!reduceMotion) {
-        const bu = st.beadU;
-        const benv = Math.sin(bu * Math.PI);
-        if (benv > 0.08) {
-          const bx = paneL + bu * paneW;
-          const by = baseY + Math.sin(bu * Math.PI * st.freq + p * 0.72 + st.phase) * 2.8 * benv + vib * Math.sin(bu * Math.PI * (1 + (s % 2))) * benv;
-          const ba = Math.min(0.72, (0.24 + st.amp * 0.38) * benv * aScale);
-          const br = 2.2 + st.amp * 1.6;
-          const bg = ctx.createRadialGradient(bx, by, 0, bx, by, br * 2.9);
-          bg.addColorStop(0, rgba(pal[4], ba));
-          bg.addColorStop(0.40, rgba(pal[2], ba * 0.38));
-          bg.addColorStop(1, rgba(pal[1], 0));
-          ctx.fillStyle = bg;
-          ctx.beginPath();
-          ctx.arc(bx, by, br * 2.9, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-    }
-
-    // 4. Whisper-faint celestial interference halo arc behind composer
-    ctx.strokeStyle = rgba(pal[4], (0.055 + act * 0.085) * aScale);
-    ctx.lineWidth = 0.75;
-    ctx.beginPath();
-    ctx.arc(cx, card.y + card.h * 0.52, Math.min(card.w * 0.45, 290) + Math.sin(p * 0.6) * 5, Math.PI * 1.09, Math.PI * 1.91);
-    ctx.stroke();
-
-    // 5. Dual-depth Optical Lens Bokeh Orbs & Pearl Stardust
-    if (!reduceMotion) {
-      const bokehZoneH = Math.min(235, Math.max(165, h * 0.25));
-      const zoneTop = h - bokehZoneH;
-      for (let i = 0; i < etherealBokeh.length; i++) {
-        const bk = etherealBokeh[i];
-        const tw = 0.55 + 0.45 * Math.sin(p * 1.85 + bk.p);
-        const envX = Math.sin(bk.x * Math.PI);
-        const envY = Math.sin(bk.y * Math.PI);
-        const bx = paneL + bk.x * paneW;
-        const by = zoneTop + bk.y * bokehZoneH;
-        const col = pal[bk.col];
-        if (bk.isOrb) {
-          const a = (0.055 + act * 0.042) * tw * envX * envY * aScale;
-          if (a < 0.008) continue;
-          const og = ctx.createRadialGradient(bx, by, bk.r * 0.15, bx, by, bk.r);
-          og.addColorStop(0, rgba(col, a * 0.42));
-          og.addColorStop(0.74, rgba(col, a * 0.65));
-          og.addColorStop(0.92, rgba(pal[4], a * 1.08));
-          og.addColorStop(1, rgba(col, 0));
-          ctx.fillStyle = og;
-          ctx.beginPath();
-          ctx.arc(bx, by, bk.r, 0, Math.PI * 2);
-          ctx.fill();
-        } else {
-          const a = (0.24 + act * 0.24) * tw * envX * envY * aScale;
-          if (a < 0.015) continue;
-          const dg = ctx.createRadialGradient(bx, by, 0, bx, by, bk.r * 2.2);
-          dg.addColorStop(0, rgba(pal[4], a));
-          dg.addColorStop(0.45, rgba(col, a * 0.38));
-          dg.addColorStop(1, rgba(col, 0));
-          ctx.fillStyle = dg;
-          ctx.beginPath();
-          ctx.arc(bx, by, bk.r * 2.2, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-    }
-  };
-
-  // Original standalone DJ Sona Bottom 3D Perspective Particle Wave Field (Kinetic / Concussive / Prism)
-  const drawBottomParticleWave = (dt, e, pane, colA, colB, auraScale, weight) => {
-    const { paneL, paneW } = pane;
     const activity = Math.min(1.45, e * 1.05 + thinkBlend * 0.90);
     // Keep field height static so typing never shifts a boundary line up or down
     const auraH = Math.min(285, Math.max(195, h * 0.29));
@@ -2862,9 +2584,15 @@
     syncParticleSprite(pwSprites[3], p3);
     syncParticleSprite(pwSprites[4], p4);
 
+    ctx.save();
+    // Clip horizontally to the conversation pane only (full height) so radial glows & particles NEVER hit a horizontal cut line!
+    ctx.beginPath();
+    ctx.rect(paneL, 0, paneW, h);
+    ctx.clip();
+
     // 1. Subtle multi-tone atmospheric horizon mist beneath the particle wave (fills full gradient radius to 0 alpha)
     ctx.globalCompositeOperation = 'screen';
-    const mistGain = (0.46 + activity * 0.40) * gearGain * weight;
+    const mistGain = (0.46 + activity * 0.40) * gearGain;
     const sway1 = Math.sin(flowPhase * 0.40) * paneW * 0.08;
     const sway2 = Math.cos(flowPhase * 0.32 + 1.1) * paneW * 0.09;
     const mistColA = [Math.round(p1[0]), Math.round(p1[1]), Math.round(p1[2])];
@@ -2894,7 +2622,7 @@
     // 2. 3D Perspective Luminous Particle Wave Ocean (16 depth rows × 46 columns, 5-tone woven flow)
     ctx.globalCompositeOperation = 'lighter';
     const baseAmp = (12 + activity * 19) * Math.min(1.22, 0.78 + auraScale * 0.28);
-    const alphaGain = (0.68 + activity * 0.32) * gearGain * weight;
+    const alphaGain = (0.68 + activity * 0.32) * gearGain;
     const rippleMix = 0.24 + e * 0.85 + thinkBlend * 0.55;
 
     for (let i = 0; i < PW_COUNT; i++) {
@@ -2941,7 +2669,7 @@
 
     // 3. Sparse luminous micro-embers lifting gently off the wave crests
     if (!reduceMotion) {
-      const sparkAlphaBase = Math.min(0.92, (0.28 + activity * 0.50) * gearGain * weight);
+      const sparkAlphaBase = Math.min(0.92, (0.28 + activity * 0.50) * gearGain);
       if (sparkAlphaBase > 0.04) {
         for (let i = 0; i < bottomSparks.length; i++) {
           const sp = bottomSparks[i];
@@ -2967,67 +2695,6 @@
           ctx.drawImage(pwSprites[sp.kind].cv, sx - rad, sy - rad, rad * 2, rad * 2);
         }
       }
-    }
-  };
-
-  // Unified bottom acoustic field router with silky crossfade between Ethereal sculptural ribbons and 3D particle wave
-  const drawBottomAuraWave = (dt, e, pane, colA, colB, colC, auraScale) => {
-    const { paneL, paneW } = pane;
-    if (paneW < 120 || h < 200) return;
-
-    const targetEth = currentForm === 'ethereal' ? 1 : 0;
-    etherealWeight += (targetEth - etherealWeight) * Math.min(1, dt * 3.0);
-    if (Math.abs(etherealWeight - targetEth) < 0.002) etherealWeight = targetEth;
-    const otherWeight = 1 - etherealWeight;
-
-    ctx.save();
-    // Clip horizontally to the conversation pane only (full height) so radial glows & elements NEVER hit a horizontal cut line!
-    ctx.beginPath();
-    ctx.rect(paneL, 0, paneW, h);
-    ctx.clip();
-
-    if (otherWeight > 0.012) {
-      drawBottomParticleWave(dt, e, pane, colA, colB, auraScale, otherWeight);
-    }
-
-    if (etherealWeight > 0.012) {
-      const gearNorm = Math.max(0, Math.min(1, (dispInt.level - 1) * 0.5));
-      const alphaMul = 0.46 + gearNorm * 0.48;   // Focus: 0.46, Office: 0.70, Stage: 0.94
-      const ampMul = 0.68 + gearNorm * 0.36;     // Focus: 0.68, Office: 0.86, Stage: 1.04
-      const speedMul = 0.72 + gearNorm * 0.36;
-
-      etherealSendFlash = Math.max(0, etherealSendFlash - dt * 1.35);
-      const act = Math.min(1.30, e * 0.95 + thinkBlend * 0.78 + etherealSendFlash * 0.72);
-
-      if (!reduceMotion) {
-        etherealPhase += dt * speedMul * (0.76 + e * 0.92 + thinkBlend * 0.68);
-
-        etherealAmbientTimer -= dt;
-        if (etherealAmbientTimer <= 0) {
-          triggerBottomImpulse(thinkBlend > 0.25 ? 0.42 : 0.24, false);
-          etherealAmbientTimer = thinkBlend > 0.25 ? (0.75 + Math.random() * 0.65) : (2.2 + Math.random() * 1.6);
-        }
-
-        const strDecay = Math.pow(0.964, dt * 60);
-        for (let i = 0; i < etherealStrings.length; i++) {
-          const st = etherealStrings[i];
-          st.amp = Math.max(0.045, st.amp * strDecay);
-          st.beadU += st.beadDir * (0.065 + st.amp * 0.13) * dt * speedMul;
-          if (st.beadU > 1) { st.beadU = 1; st.beadDir = -1; }
-          if (st.beadU < 0) { st.beadU = 0; st.beadDir = 1; }
-        }
-        for (let i = 0; i < etherealBokeh.length; i++) {
-          const bk = etherealBokeh[i];
-          bk.x += bk.vx * dt * speedMul;
-          bk.y += bk.vy * dt * (0.75 + e * 0.60 + thinkBlend * 0.40) * speedMul;
-          if (bk.y < 0.06) { bk.y = 0.94; bk.x = 0.08 + Math.random() * 0.84; }
-          if (bk.x < 0.05) bk.x = 0.95;
-          if (bk.x > 0.95) bk.x = 0.05;
-        }
-      }
-
-      const card = syncComposerAnchor(pane, dt);
-      drawBottomEthereal(pane, card, etherealPhase, act, alphaMul, ampMul, etherealWeight, colA, colB);
     }
 
     ctx.globalAlpha = 1;
@@ -3240,7 +2907,6 @@
       });
       if (prismRipples.length > 6) prismRipples.shift();
     }
-    triggerBottomImpulse(isSend ? 0.88 : Math.min(0.85, amount * 3.6), isSend);
   };
 
   for (const [key, cfg] of Object.entries(FORMS)) {
@@ -3451,7 +3117,7 @@
   });
   mo.observe(document.documentElement, { childList: true, subtree: true });
 
-  const onResizeAll = () => { lastAnchorCheckMs = 0; resize(); resizeFx(); };
+  const onResizeAll = () => { resize(); resizeFx(); };
   window.addEventListener('resize', onResizeAll);
   document.addEventListener('input', onInput, { passive: true, capture: true });
   document.addEventListener('keydown', onKeyDown, { passive: true, capture: true });
