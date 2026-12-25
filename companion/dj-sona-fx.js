@@ -342,8 +342,25 @@
   } catch {}
   const dispInt = { ...INTENSITY_PRESETS[currentIntensity] };
 
-  const getHost = () => document.querySelector('.ag-cs-conv-aura-host');
   const rgba = (rgb, a) => `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a.toFixed(4)})`;
+
+  // Native Antigravity thinking/streaming state detector (throttled ~5 Hz; zero obsidian-prism dependency)
+  let cachedThinking = false;
+  let lastThinkCheckMs = 0;
+  const detectThinkingState = () => {
+    const now = performance.now();
+    if (now - lastThinkCheckMs < 200) return cachedThinking;
+    lastThinkCheckMs = now;
+    try {
+      const scope = document.querySelector('[data-testid="conversation-view"]') || document;
+      cachedThinking = !!scope.querySelector(
+        '[data-testid="input-cancel-button"], [data-testid="stop-button"], [data-testid="status-loading-spinner"], [data-testid="step-plan-item"][data-status="in_progress"], [aria-busy="true"]'
+      );
+    } catch {
+      cachedThinking = false;
+    }
+    return cachedThinking;
+  };
 
   // ── 4. Zero-asset Web Audio synth (subtle chimes per form; default OFF) ──
   let audioCtx = null;
@@ -515,8 +532,7 @@
   };
 
   const syncConvCanvas = () => {
-    const needConv = isPrismReadingActive() || dispInt.curtainAlpha > 0.015;
-    const conv = needConv ? document.querySelector('[data-testid="conversation-view"]') : null;
+    const conv = document.querySelector('[data-testid="conversation-view"]');
     if (conv) {
       if (convCanvas.parentElement !== conv) conv.appendChild(convCanvas);
       const nw = Math.max(1, conv.clientWidth);
@@ -578,6 +594,13 @@
   const glassStyleEl = document.createElement('style');
   glassStyleEl.id = GLASS_STYLE_ID;
   glassStyleEl.textContent = `
+    /* Remove native scroll-viewport backdrop-root barriers so backdrop-filter can blur curtains & wallpaper behind cards */
+    html [data-testid="conversation-view"] [data-testid="autoscroll-viewport"] {
+      -webkit-mask-image: none !important;
+      mask-image: none !important;
+      isolation: auto !important;
+    }
+
     html [data-testid="conversation-view"] [data-testid="agent-response"][data-sm-prism-card="1"] {
       box-sizing: border-box !important;
       width: calc(100% + 32px) !important;
@@ -724,15 +747,6 @@
         'border-radius 520ms cubic-bezier(0.22, 1, 0.36, 1), background 640ms cubic-bezier(0.22, 1, 0.36, 1), border-color 560ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 560ms cubic-bezier(0.22, 1, 0.36, 1)',
         'important'
       );
-      card.querySelectorAll('.ag-cs-prism-rim-cv').forEach((cv) => {
-        cv.style.setProperty('display', 'none', 'important');
-      });
-    });
-    // Also strip rainbow reflection sheen directly off file-change / mirror buttons
-    document.querySelectorAll('[data-ag-cs-prism-reflect], [data-ag-cs-prism-mirror]').forEach((el) => {
-      el.style.setProperty('background-image', 'none', 'important');
-      el.style.setProperty('box-shadow', 'none', 'important');
-      el.querySelectorAll('.ag-cs-prism-rim-cv').forEach((cv) => cv.style.setProperty('display', 'none', 'important'));
     });
   };
 
@@ -1714,7 +1728,6 @@
       #${DOCK_ID}[data-running="true"] button[data-active="true"] > span {
         animation: smDjBeat ${cfg.beatSec} ease-in-out infinite;
       }
-      html[data-ag-cs-style][data-ag-cs-style][data-ag-cs-composer] .surface-composer-card,
       html .surface-composer-card {
         border-radius: ${cfg.ui.compRadius} !important;
         background: ${cfg.ui.compSurface} !important;
@@ -1722,61 +1735,17 @@
         backdrop-filter: ${cfg.ui.compBlur} !important;
         -webkit-backdrop-filter: ${cfg.ui.compBlur} !important;
       }
-      html[data-ag-cs-style][data-ag-cs-style][data-ag-cs-composer] .surface-composer-card:focus-within,
       html .surface-composer-card:focus-within {
         background: ${cfg.ui.compSurfaceFocus} !important;
         border-color: ${cfg.compBorderFocus} !important;
       }
       html .surface-composer-card [data-testid="send-button"],
+      html .surface-composer-card [data-testid="input-cancel-button"],
       html .surface-composer-card [data-testid="stop-button"] {
         border-radius: 999px !important;
       }
-      /* Hide obsidian-prism liftoff rainbow ring, rim canvases & session-switch ripple rings */
-      html .ag-cs-liftoff-veil,
-      html .ag-cs-liftoff-ring,
-      html .ag-cs-ripple-canvas,
-      html .ag-cs-brand-glow,
-      html .ag-cs-ripple-host,
-      html .ag-cs-prism-rim-cv,
-      html .surface-composer-card > .ag-cs-prism-rim-cv,
-      html [data-ag-cs-prism-reflect] > .ag-cs-prism-rim-cv,
-      html [data-ag-cs-prism-mirror] > .ag-cs-prism-rim-cv,
-      html canvas[class*="prism-rim"] {
-        opacity: 0 !important;
-        visibility: hidden !important;
-        display: none !important;
-        width: 0 !important;
-        height: 0 !important;
-        pointer-events: none !important;
-      }
-      html [data-ag-cs-prism-reflect],
-      html [data-ag-cs-prism-mirror] {
-        background-image: none !important;
-        box-shadow: none !important;
-      }
-      html [data-ag-cs-prism-reflect]::before,
-      html [data-ag-cs-prism-reflect]::after,
-      html [data-ag-cs-prism-mirror]::before,
-      html [data-ag-cs-prism-mirror]::after,
-      html .surface-composer-card::before,
-      html .surface-composer-card::after,
-      html [data-testid="turn-cards-container"] *::before,
-      html [data-testid="turn-cards-container"] *::after,
-      html [class*="ag-cs-"][class*="sheen"],
-      html [class*="ag-cs-"][class*="sweep"],
-      html [class*="ag-cs-"][class*="shimmer"] {
-        opacity: 0 !important;
-        visibility: hidden !important;
-        display: none !important;
-        content: none !important;
-        animation: none !important;
-        background-image: none !important;
-      }
       /* Ensure model selector popup stays solid, crisp, well-spaced DJ Sona frosted glass */
-      html[data-ag-cs-style][data-ag-cs-style] [data-testid="model-selector-panel"],
-      html[data-ag-cs-style][data-ag-cs-style] .agy-overlay[data-ag-cs-model-overlay="1"],
-      html [data-testid="model-selector-panel"],
-      html .agy-overlay[data-ag-cs-model-overlay="1"] {
+      html [data-testid="model-selector-panel"] {
         background: ${cfg.compBgFocus} !important;
         background-color: rgba(11, 16, 28, 0.95) !important;
         backdrop-filter: blur(26px) saturate(145%) !important;
@@ -1802,78 +1771,11 @@
       html [data-testid="model-selector-panel"] :is(.agy-overlay-item, [role="menuitem"]):hover {
         background: rgba(${cfg.c1.join(',')}, 0.11) !important;
       }
-      html [data-testid="model-selector-panel"] :is([role="menuitem"], [data-ces-orch-row="1"])[data-ces-model-selected="true"] {
-        background: rgba(${cfg.c1.join(',')}, 0.16) !important;
-        box-shadow: inset 0 0 0 1px rgba(${cfg.c1.join(',')}, 0.34) !important;
-      }
-      html [data-testid="model-selector-panel"] [data-testid="orchestrator-effort-bar"],
-      html [data-testid="model-selector-panel"] .ces-ag-effort-row {
-        margin-top: 8px !important;
-        padding: 10px 12px !important;
-        border-radius: 13px !important;
-        border: 1px solid rgba(${cfg.c1.join(',')}, 0.16) !important;
-        background: rgba(${cfg.c1.join(',')}, 0.06) !important;
-        box-shadow: inset 0 1px 0 rgba(255,255,255,0.05) !important;
-      }
-      html .ag-cs-conv-aura-host[data-aura-phase="start"] {
-        opacity: 0.62 !important;
-        transition: opacity 560ms cubic-bezier(0.22, 1, 0.36, 1) !important;
-      }
-      html .ag-cs-conv-aura-host[data-aura-phase="complete"] {
-        opacity: 0.72 !important;
-        transition: opacity 640ms cubic-bezier(0.22, 1, 0.36, 1) !important;
-      }
     `;
     syncGlassState();
     resize();
     applyComposerInline();
   };
-
-  // Hide obsidian-prism's native vial/context popover inside Shadow DOM so it never clashes or stretches the composer
-  // Disable obsidian-prism's "ultra" liftoff rainbow burst ring from the root (keeps 3D particle wave intact)
-  if (document.documentElement.getAttribute('data-ag-cs-motion') === 'ultra') {
-    document.documentElement.setAttribute('data-ag-cs-motion', 'standard');
-  }
-  const cleanupLegacyPulse = () => {
-    const host = document.querySelector('#ag-prism-pulse-bar, [data-ag-prism-pulse-bar]');
-    if (!host || !host.shadowRoot) return;
-    const pst = host.shadowRoot.getElementById('sm-dj-sona-pulse-style');
-    if (pst) pst.remove();
-    host.shadowRoot.querySelectorAll('.card, .context-card').forEach((cc) => {
-      ['border-radius', 'background', 'border', 'backdrop-filter', '-webkit-backdrop-filter', 'box-shadow'].forEach((k) => cc.style.removeProperty(k));
-    });
-  };
-  const installPulsePopoverBlocker = () => {
-    const host = document.querySelector('#ag-prism-pulse-bar, [data-ag-prism-pulse-bar]');
-    if (!host || !host.shadowRoot) return;
-    const sr = host.shadowRoot;
-    let blk = sr.getElementById('sm-dj-sona-block-native-card');
-    if (!blk) {
-      blk = document.createElement('style');
-      blk.id = 'sm-dj-sona-block-native-card';
-      sr.appendChild(blk);
-    }
-    // Keep the native popover hidden (we read its hidden DOM metrics into our clean standalone DJ Sona HUD!)
-    blk.textContent = `
-      .context-card, .card {
-        display: none !important;
-        visibility: hidden !important;
-        pointer-events: none !important;
-      }
-    `;
-    // Intercept clicks on the compact bar inside Shadow DOM to toggle our standalone DJ Sona HUD instead
-    const bar = sr.querySelector('.bar');
-    if (bar && !bar.dataset.smHudWired) {
-      bar.dataset.smHudWired = '1';
-      bar.addEventListener('click', (e) => {
-        e.stopPropagation();
-        e.preventDefault();
-        setHudOpen(!hudOpen);
-      }, true);
-    }
-  };
-  cleanupLegacyPulse();
-  installPulsePopoverBlocker();
 
   // ── Standalone DJ Sona Acoustic HUD (position: fixed — ZERO impact on composer layout!) ──
   const HUD_ID = 'sm-dj-sona-hud';
@@ -1903,16 +1805,32 @@
   document.body.appendChild(hud);
 
   const readLiveMetrics = () => {
-    const out = { pct: 0, tok: '—', model: '—', tps: '—', ttft: '—', cache: '—', cacheAvg: '', fivePct: 0, fiveEta: '—', weekPct: 0, weekEta: '—', status: '' };
+    const nativeModel = (document.querySelector('[data-testid="model-selector-trigger-label"]')?.textContent || '').trim();
+    const out = {
+      hasTelemetry: false,
+      pct: 0,
+      tok: '—',
+      model: nativeModel || 'DJ Sona Deck',
+      tps: '—',
+      ttft: '—',
+      cache: '—',
+      cacheAvg: '',
+      fivePct: 0,
+      fiveEta: '—',
+      weekPct: 0,
+      weekEta: '—',
+      status: ''
+    };
     const host = document.querySelector('#ag-prism-pulse-bar, [data-ag-prism-pulse-bar]');
     const sr = host && host.shadowRoot;
     if (!sr) return out;
+    out.hasTelemetry = true;
     const txt = (sel) => (sr.querySelector(sel)?.textContent || '').trim();
     const rawPct = txt('.pvl-pct') || txt('[class*="context-percent"]');
     const pm = rawPct.match(/(\d+(?:\.\d+)?)/);
     if (pm) out.pct = Math.max(0, Math.min(100, Number(pm[1])));
     out.tok = txt('.pvl-tok') || '—';
-    out.model = txt('.pvl-mtxt') || txt('.pvl-model') || '—';
+    out.model = txt('.pvl-mtxt') || txt('.pvl-model') || out.model;
     const kpis = Array.from(sr.querySelectorAll('.pvl-kpi'));
     if (kpis[0]) out.tps = (kpis[0].querySelector('.pvl-kv')?.textContent || '').trim() || '—';
     if (kpis[1]) out.ttft = (kpis[1].querySelector('.pvl-kv')?.textContent || '').trim() || '—';
@@ -2006,6 +1924,7 @@
         <button type="button" data-hud-close style="border:1px solid rgba(${c1},0.22);background:rgba(${c1},0.08);color:#c8d8ee;border-radius:${ui.closeRadius};padding:2px 9px;font-size:10.5px;cursor:pointer;">收起</button>
       </div>
 
+      ${m.hasTelemetry ? `
       <div style="display:flex;align-items:center;gap:16px;padding:12px 14px;border-radius:${ui.cardRadius};background:${ui.hudCardBg};border:1px solid rgba(${c1},0.16);">
         <div style="position:relative;width:76px;height:76px;flex-shrink:0;">
           <svg viewBox="0 0 76 76" style="width:100%;height:100%;transform:rotate(-90deg);">
@@ -2054,6 +1973,7 @@
           ${renderQuotaBar(m.weekPct)}
         </div>
       </div>
+      ` : ''}
 
       <div style="display:flex;flex-direction:column;gap:7px;padding-top:6px;border-top:1px solid rgba(${c1},0.12);">
         <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -2533,15 +2453,206 @@
     ctx.restore();
   };
 
+  // Pre-allocated bottom ambient wave sparks (zero per-frame allocations)
+  // Pre-allocated 3D perspective particle wave lattice & cached glow sprites (zero per-frame GC)
+  const PW_ROWS = 16;
+  const PW_COLS = 46;
+  const PW_COUNT = PW_ROWS * PW_COLS;
+  const pwU = new Float32Array(PW_COUNT);
+  const pwRz = new Float32Array(PW_COUNT);
+  const pwSize = new Float32Array(PW_COUNT);
+  const pwPhase = new Float32Array(PW_COUNT);
+  for (let r = 0; r < PW_ROWS; r++) {
+    const rzBase = r / (PW_ROWS - 1);
+    const stagger = (r % 2) * 0.42;
+    for (let c = 0; c < PW_COLS; c++) {
+      const idx = r * PW_COLS + c;
+      const uRaw = (c + 0.5 + stagger + (Math.random() - 0.5) * 0.34) / PW_COLS;
+      pwU[idx] = Math.max(0.01, Math.min(0.99, uRaw));
+      pwRz[idx] = Math.max(0, Math.min(1, rzBase + (Math.random() - 0.5) * 0.032));
+      pwSize[idx] = 0.72 + Math.random() * 0.58;
+      pwPhase[idx] = Math.random() * Math.PI * 2;
+    }
+  }
+
+  const PW_SPRITE_SZ = 24;
+  const pwSprites = [0, 1, 2].map(() => {
+    const cv = document.createElement('canvas');
+    cv.width = PW_SPRITE_SZ;
+    cv.height = PW_SPRITE_SZ;
+    return { cv, ctx: cv.getContext('2d'), rgb: [-99, -99, -99] };
+  });
+  const syncParticleSprite = (slot, rgb) => {
+    const dr = Math.abs(rgb[0] - slot.rgb[0]) + Math.abs(rgb[1] - slot.rgb[1]) + Math.abs(rgb[2] - slot.rgb[2]);
+    if (dr < 3) return;
+    slot.rgb[0] = rgb[0];
+    slot.rgb[1] = rgb[1];
+    slot.rgb[2] = rgb[2];
+    const sctx = slot.ctx;
+    const half = PW_SPRITE_SZ * 0.5;
+    sctx.clearRect(0, 0, PW_SPRITE_SZ, PW_SPRITE_SZ);
+    const core = [
+      Math.min(255, Math.round(rgb[0] + (255 - rgb[0]) * 0.58)),
+      Math.min(255, Math.round(rgb[1] + (255 - rgb[1]) * 0.58)),
+      Math.min(255, Math.round(rgb[2] + (255 - rgb[2]) * 0.58))
+    ];
+    const g = sctx.createRadialGradient(half, half, 0, half, half, half);
+    g.addColorStop(0.00, `rgba(${core[0]},${core[1]},${core[2]},1)`);
+    g.addColorStop(0.24, `rgba(${core[0]},${core[1]},${core[2]},0.86)`);
+    g.addColorStop(0.52, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.36)`);
+    g.addColorStop(1.00, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0)`);
+    sctx.fillStyle = g;
+    sctx.fillRect(0, 0, PW_SPRITE_SZ, PW_SPRITE_SZ);
+  };
+
+  let bottomWavePhase = 0;
+  const bottomSparks = Array.from({ length: 22 }, (_, idx) => ({
+    u: 0.12 + (idx / 21) * 0.76 + (Math.random() - 0.5) * 0.04,
+    yNorm: Math.random(),
+    speed: 0.10 + Math.random() * 0.16,
+    drift: (Math.random() - 0.5) * 0.022,
+    r: 2.4 + Math.random() * 2.8,
+    phase: Math.random() * Math.PI * 2,
+    kind: idx % 3
+  }));
+
+  // Clean-room standalone DJ Sona Bottom 3D Perspective Particle Wave Field (single RAF, zero extra canvas)
+  const drawBottomAuraWave = (dt, e, pane, colA, colB, colC, auraScale) => {
+    const { paneL, paneW } = pane;
+    if (paneW < 120 || h < 200) return;
+
+    const activity = Math.min(1.45, e * 1.05 + thinkBlend * 0.90);
+    // Keep field height static so typing never shifts a boundary line up or down
+    const auraH = Math.min(285, Math.max(195, h * 0.29));
+    const cx = paneL + paneW * 0.5;
+    const gearGain = Math.min(1.25, 0.70 + auraScale * 0.36);
+
+    // Continuously integrate particle wave phase so speed transitions stay silky-smooth
+    if (!reduceMotion) {
+      bottomWavePhase += dt * (0.88 + e * 1.25 + thinkBlend * 0.92);
+    }
+    const wp = bottomWavePhase;
+
+    syncParticleSprite(pwSprites[0], colA);
+    syncParticleSprite(pwSprites[1], colB);
+    syncParticleSprite(pwSprites[2], colC);
+
+    ctx.save();
+    // Clip horizontally to the conversation pane only (full height) so radial glows & particles NEVER hit a horizontal cut line!
+    ctx.beginPath();
+    ctx.rect(paneL, 0, paneW, h);
+    ctx.clip();
+
+    // 1. Subtle atmospheric horizon mist strictly beneath the particle wave (fills full gradient radius to 0 alpha)
+    ctx.globalCompositeOperation = 'screen';
+    const mistGain = (0.46 + activity * 0.40) * gearGain;
+    const sway1 = Math.sin(flowPhase * 0.40) * paneW * 0.08;
+    const sway2 = Math.cos(flowPhase * 0.32 + 1.1) * paneW * 0.09;
+    const radA = Math.min(340, Math.max(paneW * 0.32, 240));
+    const gxA = cx - paneW * 0.12 + sway1;
+    const gyA = h + 38;
+    const gA = ctx.createRadialGradient(gxA, gyA, 0, gxA, gyA, radA);
+    gA.addColorStop(0.00, rgba(colA, Math.min(0.21, 0.110 * mistGain)));
+    gA.addColorStop(0.45, rgba(colA, Math.min(0.08, 0.042 * mistGain)));
+    gA.addColorStop(0.78, rgba(colA, Math.min(0.025, 0.012 * mistGain)));
+    gA.addColorStop(1.00, rgba(colA, 0));
+    ctx.fillStyle = gA;
+    ctx.fillRect(paneL, Math.max(0, gyA - radA - 4), paneW, radA + 8);
+
+    const radB = Math.min(320, Math.max(paneW * 0.30, 220));
+    const gxB = cx + paneW * 0.13 + sway2;
+    const gyB = h + 42;
+    const gB = ctx.createRadialGradient(gxB, gyB, 0, gxB, gyB, radB);
+    gB.addColorStop(0.00, rgba(colB, Math.min(0.19, 0.096 * mistGain)));
+    gB.addColorStop(0.48, rgba(colB, Math.min(0.07, 0.036 * mistGain)));
+    gB.addColorStop(0.80, rgba(colB, Math.min(0.02, 0.010 * mistGain)));
+    gB.addColorStop(1.00, rgba(colB, 0));
+    ctx.fillStyle = gB;
+    ctx.fillRect(paneL, Math.max(0, gyB - radB - 4), paneW, radB + 8);
+
+    // 2. 3D Perspective Luminous Particle Wave Ocean (16 depth rows × 46 columns)
+    ctx.globalCompositeOperation = 'lighter';
+    const baseAmp = (12 + activity * 19) * Math.min(1.22, 0.78 + auraScale * 0.28);
+    const alphaGain = (0.68 + activity * 0.32) * gearGain;
+    const rippleMix = 0.24 + e * 0.85 + thinkBlend * 0.55;
+
+    for (let i = 0; i < PW_COUNT; i++) {
+      const u = pwU[i];
+      const rz = pwRz[i];
+      const edgeX = Math.pow(Math.sin(u * Math.PI), 0.92);
+      if (edgeX < 0.04) continue;
+
+      const persp = 1 / (1 + rz * 1.35);
+      const sx = cx + (u - 0.5) * paneW * (0.48 + 0.66 * persp);
+
+      // Multi-harmonic 3D traveling wave + center-outward typing/thinking ripple
+      const distC = Math.abs(u - 0.5);
+      const w1 = Math.sin(u * 8.6 + rz * 4.5 - wp * 1.32);
+      const w2 = Math.cos(u * 13.8 - rz * 5.4 + wp * 0.94) * 0.50;
+      const w3 = Math.sin(distC * 14.5 + rz * 3.1 - wp * 2.25) * rippleMix;
+      const waveVal = (w1 + w2 + w3) / (1.5 + rippleMix * 0.65);
+
+      const baseY = h - 4 - Math.pow(rz, 0.84) * (auraH * 0.96);
+      const lift = waveVal * baseAmp * (0.34 + 0.66 * persp) * edgeX;
+      const sy = baseY - lift;
+
+      const crest = Math.max(0, Math.min(1, waveVal * 0.52 + 0.5));
+      // Smooth zero-to-zero depth feathering so the far horizon melts seamlessly with no visible line
+      const depthFade = Math.pow(Math.sin(Math.min(1, rz * 0.96 + 0.04) * Math.PI), 0.65) * Math.pow(1 - rz, 1.35);
+      const shimmer = 0.72 + 0.28 * Math.sin(wp * 2.6 + pwPhase[i]);
+      const a = Math.min(0.95, edgeX * depthFade * (0.24 + crest * 0.70) * shimmer * alphaGain);
+      if (a < 0.015) continue;
+
+      const rad = (2.2 + persp * 3.2) * pwSize[i] * (0.74 + crest * 0.48 + activity * 0.12);
+      const colSlot = crest > 0.70
+        ? pwSprites[2]
+        : (((u * 2.4 + rz * 1.2 + Math.sin(wp * 0.35) * 0.35) % 1 + 1) % 1 < 0.52 ? pwSprites[0] : pwSprites[1]);
+
+      ctx.globalAlpha = a;
+      ctx.drawImage(colSlot.cv, sx - rad, sy - rad, rad * 2, rad * 2);
+    }
+
+    // 3. Sparse luminous micro-embers lifting gently off the wave crests
+    if (!reduceMotion) {
+      const sparkAlphaBase = Math.min(0.92, (0.28 + activity * 0.50) * gearGain);
+      if (sparkAlphaBase > 0.04) {
+        for (let i = 0; i < bottomSparks.length; i++) {
+          const sp = bottomSparks[i];
+          sp.yNorm += sp.speed * dt * (0.58 + activity * 1.15);
+          sp.u += (sp.drift + Math.sin(flowPhase * 1.15 + sp.phase) * 0.007) * dt;
+          if (sp.yNorm > 1) {
+            sp.yNorm = 0;
+            sp.u = 0.14 + Math.random() * 0.72;
+          }
+          if (sp.u < 0.06) sp.u = 0.94;
+          if (sp.u > 0.94) sp.u = 0.06;
+
+          const sx = paneL + sp.u * paneW;
+          const sy = h - 10 - sp.yNorm * (auraH * 0.96);
+          const envY = Math.sin(sp.yNorm * Math.PI) * Math.pow(1 - sp.yNorm, 0.65);
+          const envX = Math.sin(sp.u * Math.PI);
+          const twinkle = 0.45 + 0.55 * Math.sin(flowPhase * 4.2 + sp.phase);
+          const a = Math.min(0.92, envY * envX * twinkle * sparkAlphaBase);
+          if (a < 0.02) continue;
+
+          const rad = sp.r * (0.82 + activity * 0.22);
+          ctx.globalAlpha = a;
+          ctx.drawImage(pwSprites[sp.kind].cv, sx - rad, sy - rad, rad * 2, rad * 2);
+        }
+      }
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  };
+
   const drawBackground = (t, e) => {
     if (isPrismReadingActive() !== lastPrismGlass) syncGlassState();
     if (window.innerWidth !== w || window.innerHeight !== h) resize();
     ctx.clearRect(0, 0, w, h);
     const cfg = FORMS[currentForm];
-    const hEl = getHost();
-    const phase = hEl ? (hEl.getAttribute('data-aura-phase') || 'idle') : 'idle';
-    const isThinking = phase === 'running' || phase === 'start';
-    thinkBlend += ((isThinking ? 1 : 0) - thinkBlend) * 0.018;
+    const isThinking = detectThinkingState();
+    thinkBlend += ((isThinking ? 1 : 0) - thinkBlend) * 0.028;
 
     // Accumulate continuous phase (never multiply large timestamp by changing speed!)
     const dt = lastFrameTs ? Math.min(0.05, Math.max(0, t - lastFrameTs)) : 0.016;
@@ -2660,10 +2771,13 @@
       drawWave((sw.progress - 0.18) / 0.82, 0.84, 0.06, sw.c2, sw.c1);
     }
 
+    // Render standalone DJ Sona Bottom Ambient Aura Wave (typing + thinking reactive)
+    drawBottomAuraWave(dt, e, pane, colA, colB, colC, auraScale);
+
     ctx.restore();
 
-    // In Prism conversation view: blit the conversation slice into convCanvas (z-index: -5, behind frosted text cards)
-    // and clear that rect from bgCanvas so the top titlebar (y=0..46) stays 100% full-bleed with zero seam!
+    // Blit the conversation slice into convCanvas (z-index: -5, strictly behind composer & frosted text cards)
+    // and clear that rect from bgCanvas so top titlebar & sidebar keep their seamless ambient tint!
     const conv = syncConvCanvas();
     if (conv && cw > 0 && ch > 0) {
       const cr = conv.getBoundingClientRect();
@@ -2680,42 +2794,14 @@
   };
 
   let lastRunningState = '';
-  const applyHostWave = (e) => {
-    const hEl = getHost();
-    if (!hEl) return;
-    const cfg = FORMS[currentForm];
-    const phase = hEl.getAttribute('data-aura-phase') || 'idle';
-    const isRunning = phase === 'running' || phase === 'start';
+  const syncRunningDockState = () => {
+    const isRunning = detectThinkingState();
     syncThinkingVisuals(isRunning);
     const rStr = String(isRunning);
     if (rStr !== lastRunningState) {
       lastRunningState = rStr;
       dock.dataset.running = rStr;
     }
-
-    const phaseMul = phase === 'start' ? 0.72 : (phase === 'complete' ? 0.82 : 1.0);
-    hEl.style.transformOrigin = '50% 100%';
-    hEl.style.willChange = 'transform, filter, opacity';
-    hEl.style.transition = 'opacity 520ms cubic-bezier(0.22, 1, 0.36, 1)';
-
-    if (e < 0.002) {
-      hEl.style.transform = '';
-      hEl.style.filter = `hue-rotate(${dispHue.toFixed(1)}deg)`;
-      hEl.style.opacity = phase === 'start' ? '0.68' : '';
-      return;
-    }
-
-    const scaleY = 1 + e * 0.08;
-    const scaleX = 1 + e * 0.01;
-    const ty = -e * (cfg.liftPx * 0.65);
-    const hue = (dispHue + hueDrift * Math.min(1, e)).toFixed(1);
-    const bright = (1 + e * cfg.brightBoost * 0.75).toFixed(3);
-    const sat = (1 + e * cfg.satBoost * 0.75).toFixed(3);
-    const op = Math.min(0.92, ((cfg.baseHue === 0 ? 0.74 : 0.78) + e * 0.14) * phaseMul).toFixed(3);
-
-    hEl.style.transform = `translate3d(0, ${ty.toFixed(2)}px, 0) scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)})`;
-    hEl.style.filter = `hue-rotate(${hue}deg) brightness(${bright}) saturate(${sat})`;
-    hEl.style.opacity = op;
   };
 
   let prevTickTs = 0;
@@ -2742,7 +2828,7 @@
 
     const e = Math.max(0, Math.min(1.0, smooth));
     drawBackground(reduceMotion ? 0 : t, e);
-    applyHostWave(e);
+    syncRunningDockState();
     if (!reduceMotion) {
       drawSonaUltAndMarquee(frameDt);
     }
@@ -2947,7 +3033,7 @@
   document.addEventListener('focusout', onFocusOut, { passive: true, capture: true });
   const applyModelPopupGlass = () => {
     const cfg = FORMS[currentForm];
-    document.querySelectorAll('[data-testid="model-selector-panel"], .agy-overlay[data-ag-cs-model-overlay="1"]').forEach((el) => {
+    document.querySelectorAll('[data-testid="model-selector-panel"]').forEach((el) => {
       el.style.setProperty('background', cfg.compBgFocus.replace(/0\.\d+\)/, '0.94)'), 'important');
       el.style.setProperty('backdrop-filter', 'blur(26px) saturate(145%)', 'important');
       el.style.setProperty('-webkit-backdrop-filter', 'blur(26px) saturate(145%)', 'important');
@@ -2959,25 +3045,21 @@
     });
   };
 
-  const mo = new MutationObserver(() => {
+  // Coalesced DOM observer (runs at most once per animation frame; no characterData churn during token streaming)
+  let moRafId = 0;
+  const runCoalescedDomSync = () => {
+    moRafId = 0;
+    if (destroyed) return;
     if (isPrismReadingActive() !== lastPrismGlass) syncGlassState();
     else syncPrismReadingCards();
     const card = document.querySelector('.surface-composer-card');
     if (card && card.style.borderRadius !== FORMS[currentForm].ui.compRadius) applyComposerInline();
     applyModelPopupGlass();
-    document.querySelectorAll('.ag-cs-liftoff-veil, .ag-cs-liftoff-ring').forEach((el) => el.remove());
-    document.querySelectorAll('.ag-cs-prism-rim-cv, canvas[class*="prism-rim"]').forEach((cv) => {
-      if (cv.style.display !== 'none') cv.style.setProperty('display', 'none', 'important');
-    });
-    document.querySelectorAll('[data-ag-cs-prism-reflect], [data-ag-cs-prism-mirror]').forEach((el) => {
-      if (el.style.backgroundImage !== 'none') {
-        el.style.setProperty('background-image', 'none', 'important');
-        el.style.setProperty('box-shadow', 'none', 'important');
-      }
-    });
-    installPulsePopoverBlocker();
+  };
+  const mo = new MutationObserver(() => {
+    if (!moRafId) moRafId = requestAnimationFrame(runCoalescedDomSync);
   });
-  mo.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  mo.observe(document.documentElement, { childList: true, subtree: true });
 
   const onResizeAll = () => { resize(); resizeFx(); };
   window.addEventListener('resize', onResizeAll);
@@ -3021,6 +3103,7 @@
       destroyed = true;
       clearInterval(hudTimer);
       if (rafId) cancelAnimationFrame(rafId);
+      if (moRafId) cancelAnimationFrame(moRafId);
       mo.disconnect();
       window.removeEventListener('resize', onResizeAll);
       document.removeEventListener('input', onInput, { capture: true });
@@ -3030,26 +3113,10 @@
       document.removeEventListener('focusout', onFocusOut, { capture: true });
       document.querySelectorAll('.surface-composer-card').forEach((card) => {
         ['border-radius', 'background', 'border', 'backdrop-filter', '-webkit-backdrop-filter', 'box-shadow', 'transition'].forEach((k) => card.style.removeProperty(k));
-        card.querySelectorAll('.ag-cs-prism-rim-cv').forEach((cv) => cv.style.removeProperty('display'));
       });
-      const hEl = getHost();
-      if (hEl) {
-        hEl.style.transform = '';
-        hEl.style.transformOrigin = '';
-        hEl.style.filter = '';
-        hEl.style.opacity = '';
-        hEl.style.willChange = '';
-        hEl.style.transition = '';
-      }
       sendWaves.length = 0;
       clearLensFilter();
       if (lensSvg) { lensSvg.remove(); lensSvg = null; }
-      cleanupLegacyPulse();
-      const ph2 = document.querySelector('#ag-prism-pulse-bar, [data-ag-prism-pulse-bar]');
-      if (ph2 && ph2.shadowRoot) {
-        const blk = ph2.shadowRoot.getElementById('sm-dj-sona-block-native-card');
-        if (blk) blk.remove();
-      }
       document.querySelectorAll('[data-sm-prism-card]').forEach((el) => delete el.dataset.smPrismCard);
       document.querySelectorAll('[data-sm-prism-detail]').forEach((el) => delete el.dataset.smPrismDetail);
       delete document.documentElement.dataset.smGlass;
