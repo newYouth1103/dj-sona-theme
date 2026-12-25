@@ -40,7 +40,7 @@ Restart or reload Antigravity and select one of the **DJ Sona** themes.
 
 ### 2. Optional Reactive Companion FX (Windows)
 
-The `companion/` scripts provide live ambient aura waves (plus 3-layer vertical wave light curtains and rhythmic equalizer arcs on **Prism**), a **5-layer theme-colored optical send wave** across all 4 forms (radial lens outer-stretch / inner-compress distortion, ±8% RGB channel separation, 4-band color ring with light-mode tint / dark-mode additive glow, content-pane glass-bevel edge refraction, and localized border/divider specular reflection), a bottom-right 4-form quick switcher, a **3-level ambient intensity gear** (`极简专注 Focus` / `办公低调 Office [default]` / `舞台模式 Stage`) accessible from both the dock equalizer icon and HUD console, optional Web Audio synth chimes (off by default), and a floating HUD.
+The `companion/` scripts provide live ambient aura waves (with 3-gear vertical curtains across all 4 forms), **4-genre DJ Sona acoustic arched send waves** (Kinetic crisp micro-EQ electro strings, Concussive sub-bass oscilloscope push, Ethereal 3-strand braided harp-synth chords, Prism vertical light-curtain equalizer wave — with SVG `feDisplacementMap` spatial refraction, dark/light adaptive palettes, and continuous multi-wave stacking), a bottom-right 4-form quick switcher, a **3-level ambient intensity gear** (`极简专注 Focus` / `办公低调 Office [default]` / `舞台模式 Stage`), optional Web Audio synth chimes (off by default), and a floating HUD with a live **Send Wave parameter tuner** (speed multiplier, wave width, spatial refraction, opacity, preview trigger, and reset).
 
 1. Enable remote debugging on your Antigravity shortcut (one-time):
    ```powershell

@@ -15,6 +15,7 @@
   const STORAGE_KEY = 'djSonaWave.form.v1';
   const SOUND_KEY = 'djSonaWave.sound.v1';
   const INTENSITY_KEY = 'djSonaWave.intensity.v1';
+  const SEND_WAVE_CFG_KEY = 'djSonaWave.sendCfg.v1';
   const DOCK_ID = 'sm-dj-sona-dock';
   const BG_ID = 'sm-dj-sona-bg';
   const STYLE_ID = 'sm-dj-sona-composer-style';
@@ -765,59 +766,104 @@
     wasThinking = !!isThinking;
   };
 
-  // ── Rounded-Rectangle Composer Shockwave + Spatial Lens Ripple Engine ──
-  // Expands from the exact .surface-composer-card rounded-rect silhouette outward across the viewport.
-  // Tunable core parameters (hot-adjustable via window.__slateMistTypingAura.setSendWaveConfig({...}))
-  const SEND_WAVE_CONFIG = {
-    durationMs: 820,          // Total expansion duration (650–850ms: snappy release, silky dissolve)
-    bandWidth: 148,           // Wide creamy spectral aura band width around the rounded-rect wave (px)
-    refractionScale: 16.5,    // SVG feDisplacementMap rounded-rect SDF spatial ripple strength (px; 0 disables)
-    chromaticShift: 0.045,    // Subtle optical lens dispersion inside passing wave band (±4.5%)
-    opacity: 1.0,             // Global visual opacity multiplier (0.2–1.5)
-    bodyPhaseLagMs: 36,       // Phase lag of refractive displacement & body behind lead aura (ms)
-    wakePhaseLagMs: 58,       // Phase lag of vapor wake & sparse stardust behind lead (ms)
-    cornerGrowth: 0.55,       // Corner-radius expansion ratio (keeps rounded-rect silhouette sleek & organic)
-    edgeGlowWidth: 56,        // Soft beveled glass edge bloom width along viewport borders (px)
-    moteCount: 10,            // Sparse airy motes drifting off the top rounded-rect perimeter
+  // ── DJ Sona 4-Genre Acoustic Arched Send Wave + Spatial Refraction Engine ──
+  // Sweeps organically upward from the composer across the message viewport with 4 genre-matched wave personalities:
+  // - Kinetic (Electro House): crisp dual electro strings + micro-EQ crest ticks
+  // - Concussive (Sub-Bass): deeper low-frequency pressure push + twin vibrating bassline scopes
+  // - Ethereal (Ambient Trance): 3-strand braided Ethwahl harp-synth harmonic chords
+  // - Prism (Remix Festival): dancing vertical light-curtain equalizer filaments + cyan/rose synth chords
+  // Tunable via HUD panel or window.__slateMistTypingAura.setSendWaveConfig({...})
+  const SEND_WAVE_DEFAULTS = {
+    speedMul: 1.0,            // Speed multiplier (0.80–1.25; scales per-genre base duration)
+    waveWidth: 52,            // Wave body thickness in px (28–80)
+    refractionScale: 12,      // SVG feDisplacementMap spatial push strength in px (0–24; 0 disables)
+    chromaticShift: 0.07,     // Subtle optical micro-dispersion inside passing wave band (±7%)
+    opacity: 1.0,             // Overall visual presence multiplier (0.45–1.50)
+    bodyPhaseLagMs: 36,       // Phase lag of refractive displacement & genre body behind leading hairline (ms)
+    wakePhaseLagMs: 56,       // Phase lag of acoustic reverb mist & sparse sparks behind lead (ms)
+    moteCount: 9,             // Sparse floating acoustic sparks per wave
     maxConcurrent: 4,         // Max overlapping waves on rapid consecutive sends
-    reducedMotionPulse: true  // Degrade to subtle composer rim glow pulse when prefers-reduced-motion is enabled
+    reducedMotionPulse: false // Skip sweep when prefers-reduced-motion is enabled
   };
 
-  const SEND_WAVE_PALETTES = {
+  const SEND_WAVE_CONFIG = { ...SEND_WAVE_DEFAULTS };
+  const clampNum = (v, min, max, fallback) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
+  };
+  const saveSendWaveConfig = () => {
+    try {
+      localStorage.setItem(SEND_WAVE_CFG_KEY, JSON.stringify({
+        speedMul: SEND_WAVE_CONFIG.speedMul,
+        waveWidth: SEND_WAVE_CONFIG.waveWidth,
+        refractionScale: SEND_WAVE_CONFIG.refractionScale,
+        opacity: SEND_WAVE_CONFIG.opacity
+      }));
+    } catch {}
+  };
+  const applySendWavePatch = (patch, persist = true) => {
+    if (!patch || typeof patch !== 'object') return { ...SEND_WAVE_CONFIG };
+    if ('speedMul' in patch) SEND_WAVE_CONFIG.speedMul = clampNum(patch.speedMul, 0.80, 1.25, SEND_WAVE_DEFAULTS.speedMul);
+    if ('durationMs' in patch && !('speedMul' in patch)) {
+      const d = clampNum(patch.durationMs, 580, 1100, 750);
+      SEND_WAVE_CONFIG.speedMul = clampNum(750 / d, 0.80, 1.25, SEND_WAVE_DEFAULTS.speedMul);
+    }
+    if ('waveWidth' in patch) SEND_WAVE_CONFIG.waveWidth = clampNum(patch.waveWidth, 24, 96, SEND_WAVE_DEFAULTS.waveWidth);
+    if ('bandWidth' in patch && !('waveWidth' in patch)) {
+      SEND_WAVE_CONFIG.waveWidth = clampNum(patch.bandWidth, 24, 96, SEND_WAVE_DEFAULTS.waveWidth);
+    }
+    if ('refractionScale' in patch) SEND_WAVE_CONFIG.refractionScale = clampNum(patch.refractionScale, 0, 24, SEND_WAVE_DEFAULTS.refractionScale);
+    if ('chromaticShift' in patch) SEND_WAVE_CONFIG.chromaticShift = clampNum(patch.chromaticShift, 0, 0.10, SEND_WAVE_DEFAULTS.chromaticShift);
+    if ('opacity' in patch) SEND_WAVE_CONFIG.opacity = clampNum(patch.opacity, 0.35, 1.55, SEND_WAVE_DEFAULTS.opacity);
+    if ('bodyPhaseLagMs' in patch) SEND_WAVE_CONFIG.bodyPhaseLagMs = clampNum(patch.bodyPhaseLagMs, 0, 90, SEND_WAVE_DEFAULTS.bodyPhaseLagMs);
+    if ('wakePhaseLagMs' in patch) SEND_WAVE_CONFIG.wakePhaseLagMs = clampNum(patch.wakePhaseLagMs, 0, 120, SEND_WAVE_DEFAULTS.wakePhaseLagMs);
+    if ('moteCount' in patch) SEND_WAVE_CONFIG.moteCount = Math.round(clampNum(patch.moteCount, 0, 20, SEND_WAVE_DEFAULTS.moteCount));
+    if ('maxConcurrent' in patch) SEND_WAVE_CONFIG.maxConcurrent = Math.round(clampNum(patch.maxConcurrent, 1, 6, SEND_WAVE_DEFAULTS.maxConcurrent));
+    if ('reducedMotionPulse' in patch) SEND_WAVE_CONFIG.reducedMotionPulse = Boolean(patch.reducedMotionPulse);
+    if (persist) saveSendWaveConfig();
+    return { ...SEND_WAVE_CONFIG };
+  };
+  const resetSendWaveConfig = () => {
+    Object.assign(SEND_WAVE_CONFIG, SEND_WAVE_DEFAULTS);
+    saveSendWaveConfig();
+    return { ...SEND_WAVE_CONFIG };
+  };
+  try {
+    const savedCfg = localStorage.getItem(SEND_WAVE_CFG_KEY);
+    if (savedCfg) applySendWavePatch(JSON.parse(savedCfg), false);
+  } catch {}
+
+  const SEND_WAVE_GENRES = {
     kinetic: {
-      outer: [120, 224, 255],
-      mid:   [64, 152, 255],
-      inner: [94, 108, 236],
-      edge:  [104, 198, 255],
-      crest: [214, 246, 255]
+      baseDurMs: 690,
+      refractMul: 0.95,
+      darkPal:  { primary: [0, 214, 255],   secondary: [56, 134, 255], accent: [74, 244, 226],  core: [224, 252, 255], counter: [132, 148, 255] },
+      lightPal: { primary: [2, 158, 224],   secondary: [42, 108, 228], accent: [14, 178, 174],  core: [255, 255, 255], counter: [96, 102, 226] }
     },
     concussive: {
-      outer: [236, 170, 128],
-      mid:   [204, 114, 138],
-      inner: [132, 86, 158],
-      edge:  [224, 148, 126],
-      crest: [255, 234, 214]
+      baseDurMs: 780,
+      refractMul: 1.25,
+      darkPal:  { primary: [242, 156, 86],  secondary: [228, 92, 102], accent: [255, 212, 128], core: [255, 240, 214], counter: [212, 98, 142] },
+      lightPal: { primary: [216, 124, 52],  secondary: [204, 74, 86],  accent: [226, 162, 54],  core: [255, 250, 242], counter: [184, 78, 120] }
     },
     ethereal: {
-      outer: [218, 174, 228],
-      mid:   [154, 134, 224],
-      inner: [104, 144, 220],
-      edge:  [178, 156, 232],
-      crest: [244, 238, 255]
+      baseDurMs: 840,
+      refractMul: 0.78,
+      darkPal:  { primary: [176, 146, 248], secondary: [128, 186, 250], accent: [236, 148, 218], core: [244, 238, 255], counter: [132, 226, 228] },
+      lightPal: { primary: [134, 104, 218], secondary: [84, 142, 226],  accent: [198, 108, 186], core: [255, 255, 255], counter: [68, 176, 188] }
     },
     prism: {
-      outer: [228, 134, 178],
-      mid:   [158, 106, 224],
-      inner: [88, 124, 234],
-      edge:  [184, 126, 238],
-      crest: [248, 234, 250]
+      baseDurMs: 750,
+      refractMul: 1.05,
+      darkPal:  { primary: [236, 104, 204], secondary: [132, 112, 250], accent: [92, 238, 250],  core: [242, 246, 255], counter: [252, 142, 182] },
+      lightPal: { primary: [204, 76, 174],  secondary: [108, 88, 218],  accent: [22, 178, 208],  core: [255, 255, 255], counter: [222, 98, 146] }
     }
   };
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const XLINK_NS = 'http://www.w3.org/1999/xlink';
-  const MAP_W = 128;
-  const MAP_H = 80;
+  const MAP_W = 144;
+  const MAP_H = 92;
 
   let lensSvg = null;
   let lensFeImg = null;
@@ -831,58 +877,24 @@
   let activeLensTarget = null;
   let savedLensTargetFilter = '';
   const sendWaves = [];
+  let waveClockSec = 0;
 
-  // Damping curve matching cubic-bezier(0.16, 1, 0.3, 1): snappy initial release, silky slow settle
-  const easeSpatial = (t) => {
-    const c = Math.max(0, Math.min(1, t));
-    return 1 - Math.pow(1 - c, 3.6);
-  };
-
-  // Trace a rounded rectangle path cleanly (with fallback if roundRect is absent)
-  const traceRoundedRect = (c, x, y, w, h, r) => {
-    const rad = Math.max(0, Math.min(r, w * 0.5, h * 0.5));
-    c.beginPath();
-    if (typeof c.roundRect === 'function') {
-      c.roundRect(x, y, w, h, rad);
-    } else {
-      c.moveTo(x + rad, y);
-      c.lineTo(x + w - rad, y);
-      c.quadraticCurveTo(x + w, y, x + w, y + rad);
-      c.lineTo(x + w, y + h - rad);
-      c.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
-      c.lineTo(x + rad, y + h);
-      c.quadraticCurveTo(x, y + h, x, y + h - rad);
-      c.lineTo(x, y + rad);
-      c.quadraticCurveTo(x, y, x + rad, y);
-      c.closePath();
+  // Exact cubic-bezier(0.16, 1, 0.3, 1): snappy initial release, silky damped settle
+  const cubicBezier16 = (t) => {
+    if (t <= 0) return 0;
+    if (t >= 1) return 1;
+    const x1 = 0.16, y1 = 1.0, x2 = 0.3, y2 = 1.0;
+    const sampleX = (u) => ((3 * (1 - u) * (1 - u) * x1 + 3 * (1 - u) * u * x2) * u) + u * u * u;
+    const sampleDX = (u) => 3 * (1 - u) * (1 - u) * x1 + 6 * (1 - u) * u * (x2 - x1) + 3 * u * u * (1 - x2);
+    const sampleY = (u) => ((3 * (1 - u) * (1 - u) * y1 + 3 * (1 - u) * u * y2) * u) + u * u * u;
+    let u = t;
+    for (let i = 0; i < 6; i++) {
+      const err = sampleX(u) - t;
+      const d = sampleDX(u);
+      if (Math.abs(err) < 1e-4 || Math.abs(d) < 1e-5) break;
+      u = Math.max(0, Math.min(1, u - err / d));
     }
-  };
-
-  // Exact Signed Distance Field (SDF) + outward unit normal of a rounded rectangle
-  // sd = 0 right on the composer outline; sd = exp on the expanding rounded-rect wavefront!
-  const evalRoundedBoxSdf = (x, y, cx, cy, hw, hh, cr) => {
-    const dx = x - cx;
-    const dy = y - cy;
-    const bx = Math.max(1, hw - cr);
-    const by = Math.max(1, hh - cr);
-    const qx = Math.abs(dx) - bx;
-    const qy = Math.abs(dy) - by;
-    const ox = Math.max(qx, 0);
-    const oy = Math.max(qy, 0);
-    const outLen = Math.hypot(ox, oy);
-    const sd = outLen + Math.min(Math.max(qx, qy), 0) - cr;
-
-    let nx = 0;
-    let ny = 0;
-    if (outLen > 0.001) {
-      nx = (dx >= 0 ? 1 : -1) * (ox / outLen);
-      ny = (dy >= 0 ? 1 : -1) * (oy / outLen);
-    } else if (qx > qy) {
-      nx = dx >= 0 ? 1 : -1;
-    } else {
-      ny = dy >= 0 ? 1 : -1;
-    }
-    return { sd, nx, ny };
+    return sampleY(u);
   };
 
   const ensureLensFilter = () => {
@@ -1072,29 +1084,6 @@
     return { paneEl, rect };
   };
 
-  const capturePaneBorders = (paneEl, rect) => {
-    const segments = [];
-    if (!paneEl || typeof paneEl.querySelectorAll !== 'function') return segments;
-    try {
-      const nodes = paneEl.querySelectorAll(
-        'hr, [role="separator"], .surface-composer-card, pre, blockquote, table, [data-testid="changed-files-card"], [data-testid="user-message-bubble"]'
-      );
-      const maxNodes = Math.min(nodes.length, 60);
-      const pL = rect.left, pT = rect.top, pR = rect.left + rect.width, pB = rect.top + rect.height;
-      for (let i = 0; i < maxNodes && segments.length < 36; i++) {
-        const el = nodes[i];
-        if (!el || typeof el.getBoundingClientRect !== 'function') continue;
-        const r = el.getBoundingClientRect();
-        if (r.width < 32 || r.right < pL || r.left > pR || r.bottom < pT || r.top > pB) continue;
-        segments.push({ x1: Math.max(pL, r.left), x2: Math.min(pR, r.right), y: r.top, weight: 0.9 });
-        if (r.height > 28) {
-          segments.push({ x1: Math.max(pL, r.left), x2: Math.min(pR, r.right), y: r.bottom, weight: 0.65 });
-        }
-      }
-    } catch {}
-    return segments;
-  };
-
   const clearLensFilter = () => {
     if (activeLensTarget) {
       try { activeLensTarget.style.filter = savedLensTargetFilter; } catch {}
@@ -1106,68 +1095,75 @@
     if (lensDispB) lensDispB.setAttribute('scale', '0');
   };
 
-  // Rounded-rectangle SDF spatial medium displacement map
-  // Pushes space smoothly perpendicular to the expanding composer rounded-rectangle silhouette!
-  const updateRoundedRectLensMap = (activeLensWaves, rect, peakScale) => {
+  // Organic tensioned DJ Sona arch curve (in pane-local Y coordinates)
+  const evalWaveArchLocalY = (u, e, wave, nowSec) => {
+    const { rect } = wave;
+    const yStart = wave.localOriginY;
+    const yEnd = -36;
+    const yCenter = yStart + (yEnd - yStart) * e;
+    const wScale = rect.width < 460 ? 0.72 : 1.0;
+    const relax = 1 - 0.50 * e;
+    const d = Math.min(1.25, Math.abs(u - wave.peakU) * 1.9);
+    const dome = (wave.archDepth * relax) * Math.pow(d, 1.78) + (u - 0.5) * wave.tilt * relax;
+    const sinF = Math.sin(u * Math.PI);
+    const harmonic = (
+      Math.sin(u * Math.PI * wave.chordHarm + wave.seed + nowSec * wave.vibSpeed) * wave.vibAmp +
+      Math.cos(u * Math.PI * (wave.chordHarm * 1.7) - wave.seed + nowSec * wave.vibSpeed * 0.8) * (wave.vibAmp * 0.42)
+    ) * sinF;
+    return yCenter + (dome + harmonic) * wScale;
+  };
+
+  // Combined arched spatial displacement map (seamless multi-wave stacking)
+  const updateArchedLensMap = (activeInfos, rect, maxRefract, nowSec) => {
     if (!lensImgData || !lensMapCtx || !lensFeImg || !lensMapCanvas || typeof lensMapCanvas.toDataURL !== 'function') {
       return;
     }
     const rw = Math.max(1, rect.width);
     const rh = Math.max(1, rect.height);
-    const bevelPx = Math.min(46, Math.max(24, Math.min(rw, rh) * 0.06));
     const data = lensImgData.data;
+    const invMax = 1 / Math.max(0.5, maxRefract);
+
+    // Precompute arch Y & slope per column per active wave
+    const colCache = activeInfos.map((info) => {
+      const ys = new Float32Array(MAP_W);
+      const slopes = new Float32Array(MAP_W);
+      for (let px = 0; px < MAP_W; px++) {
+        ys[px] = evalWaveArchLocalY((px + 0.5) / MAP_W, info.eBody, info.wave, nowSec);
+      }
+      const dxPx = rw / MAP_W;
+      for (let px = 0; px < MAP_W; px++) {
+        const yL = ys[Math.max(0, px - 1)];
+        const yR = ys[Math.min(MAP_W - 1, px + 1)];
+        slopes[px] = (yR - yL) / (2 * dxPx);
+      }
+      return { info, ys, slopes };
+    });
 
     let idx = 0;
     for (let py = 0; py < MAP_H; py++) {
       const y = ((py + 0.5) / MAP_H) * rh;
-      const dTop = y;
-      const dBot = rh - y;
       for (let px = 0; px < MAP_W; px++) {
-        const x = ((px + 0.5) / MAP_W) * rw;
-        const dLeft = x;
-        const dRight = rw - x;
-        const minEdge = Math.min(dLeft, dRight, dTop, dBot);
-
-        let dispX = 0;
-        let dispY = 0;
+        let sumX = 0;
+        let sumY = 0;
         let mask = 0;
-
-        for (let wIdx = 0; wIdx < activeLensWaves.length; wIdx++) {
-          const { wave, exp, bandW, fade } = activeLensWaves[wIdx];
-          const { sd, nx, ny } = evalRoundedBoxSdf(
-            x, y,
-            wave.localCx, wave.localCy,
-            wave.hw, wave.hh,
-            wave.boxR
-          );
-          const s = (sd - exp) / Math.max(26, bandW * 0.68);
-          if (s > -1 && s < 1) {
-            // Smooth spatial wave crest pushing medium outward perpendicular to the rounded-rect edge
+        for (let k = 0; k < colCache.length; k++) {
+          const { info, ys, slopes } = colCache[k];
+          const wy = ys[px];
+          const bw = info.wave.width * 1.12;
+          const sd = y - wy;
+          if (sd > -bw && sd < bw) {
+            const s = sd / bw;
             const bell = 0.5 * (1 + Math.cos(Math.PI * s));
-            const ripple = bell * (1 - 0.30 * Math.sin(Math.PI * s));
-            const mag = ripple * fade;
-            dispX += nx * mag;
-            dispY += ny * mag;
-            mask = Math.max(mask, Math.min(1, Math.pow(bell, 0.56) * fade * 1.28));
-          }
-
-          if (minEdge < bevelPx) {
-            const edgeHit = Math.exp(-Math.pow((sd - exp) / Math.max(38, bandW * 1.05), 2));
-            if (edgeHit > 0.03) {
-              const bEnv = Math.pow(1 - minEdge / bevelPx, 2) * edgeHit * fade * 0.62;
-              if (dLeft < bevelPx) dispX += Math.pow(1 - dLeft / bevelPx, 2) * edgeHit * fade * 0.62;
-              if (dRight < bevelPx) dispX -= Math.pow(1 - dRight / bevelPx, 2) * edgeHit * fade * 0.62;
-              if (dTop < bevelPx) dispY += Math.pow(1 - dTop / bevelPx, 2) * edgeHit * fade * 0.62;
-              if (dBot < bevelPx) dispY -= Math.pow(1 - dBot / bevelPx, 2) * edgeHit * fade * 0.62;
-              mask = Math.max(mask, Math.min(1, bEnv * 1.75));
-            }
+            const strength = bell * info.fade * info.wave.refract * invMax;
+            const sl = slopes[px];
+            const invLen = 1 / Math.hypot(sl, 1);
+            sumX += sl * invLen * strength;
+            sumY += -invLen * strength;
+            mask = Math.max(mask, Math.min(1, Math.pow(bell, 0.55) * 1.15));
           }
         }
-
-        const cxOut = Math.tanh(dispX * 1.1);
-        const cyOut = Math.tanh(dispY * 1.1);
-        data[idx++] = Math.round(128 + cxOut * 127);
-        data[idx++] = Math.round(128 + cyOut * 127);
+        data[idx++] = Math.round(128 + Math.max(-1, Math.min(1, sumX)) * 127);
+        data[idx++] = Math.round(128 + Math.max(-1, Math.min(1, sumY)) * 127);
         data[idx++] = Math.round(Math.max(0, Math.min(1, mask)) * 255);
         data[idx++] = 255;
       }
@@ -1181,223 +1177,100 @@
     try { lensFeImg.setAttributeNS(XLINK_NS, 'xlink:href', dataUrl); } catch {}
 
     const shift = Math.max(0, Math.min(0.10, SEND_WAVE_CONFIG.chromaticShift));
-    lensDispG.setAttribute('scale', peakScale.toFixed(2));
-    lensDispR.setAttribute('scale', (peakScale * (1 + shift)).toFixed(2));
-    lensDispB.setAttribute('scale', (peakScale * (1 - shift)).toFixed(2));
+    lensDispG.setAttribute('scale', maxRefract.toFixed(2));
+    lensDispR.setAttribute('scale', (maxRefract * (1 + shift)).toFixed(2));
+    lensDispB.setAttribute('scale', (maxRefract * (1 - shift)).toFixed(2));
   };
 
-  // Soft beveled glass edge bloom along the 4 viewport walls as the rounded-rect wave reaches them
-  const drawViewportEdgeBloom = (wave, exp, bandW, fadeEnv, isLight, opMul) => {
-    const fw = window.innerWidth;
-    const fh = window.innerHeight;
-    const { boxL, boxT, boxW, boxH, pal } = wave;
-    const edgeW = SEND_WAVE_CONFIG.edgeGlowWidth;
-    const hitSpan = bandW * 1.35;
-    const baseA = (isLight ? 0.22 : 0.34) * fadeEnv * opMul;
-    if (baseA < 0.012) return;
-
-    fxCtx.save();
-    fxCtx.globalCompositeOperation = isLight ? 'multiply' : 'screen';
-
-    const dLeft = Math.max(0, boxL);
-    const hitL = Math.exp(-Math.pow((exp - dLeft) / hitSpan, 2));
-    if (hitL > 0.04) {
-      const a = baseA * hitL;
-      const g = fxCtx.createLinearGradient(0, 0, edgeW * 1.6, 0);
-      g.addColorStop(0, rgba(pal.edge, a));
-      g.addColorStop(0.42, rgba(pal.mid, a * 0.45));
-      g.addColorStop(1, rgba(pal.inner, 0));
-      fxCtx.fillStyle = g;
-      fxCtx.fillRect(0, 0, edgeW * 1.6, fh);
-    }
-
-    const dRight = Math.max(0, fw - (boxL + boxW));
-    const hitR = Math.exp(-Math.pow((exp - dRight) / hitSpan, 2));
-    if (hitR > 0.04) {
-      const a = baseA * hitR;
-      const g = fxCtx.createLinearGradient(fw, 0, fw - edgeW * 1.6, 0);
-      g.addColorStop(0, rgba(pal.edge, a));
-      g.addColorStop(0.42, rgba(pal.mid, a * 0.45));
-      g.addColorStop(1, rgba(pal.inner, 0));
-      fxCtx.fillStyle = g;
-      fxCtx.fillRect(fw - edgeW * 1.6, 0, edgeW * 1.6, fh);
-    }
-
-    const dTop = Math.max(0, boxT);
-    const hitT = Math.exp(-Math.pow((exp - dTop) / hitSpan, 2));
-    if (hitT > 0.04) {
-      const a = baseA * hitT * 0.94;
-      const g = fxCtx.createLinearGradient(0, 0, 0, edgeW * 1.35);
-      g.addColorStop(0, rgba(pal.outer, a));
-      g.addColorStop(0.45, rgba(pal.mid, a * 0.42));
-      g.addColorStop(1, rgba(pal.inner, 0));
-      fxCtx.fillStyle = g;
-      fxCtx.fillRect(0, 0, fw, edgeW * 1.35);
-    }
-
-    const dBot = Math.max(0, fh - (boxT + boxH));
-    const hitB = Math.exp(-Math.pow((exp - dBot * 1.8) / (hitSpan * 1.25), 2));
-    if (hitB > 0.04) {
-      const a = baseA * hitB * 0.72;
-      const g = fxCtx.createLinearGradient(0, fh, 0, fh - edgeW * 1.35);
-      g.addColorStop(0, rgba(pal.inner, a));
-      g.addColorStop(0.5, rgba(pal.mid, a * 0.36));
-      g.addColorStop(1, rgba(pal.outer, 0));
-      fxCtx.fillStyle = g;
-      fxCtx.fillRect(0, fh - edgeW * 1.35, fw, edgeW * 1.35);
-    }
-
-    fxCtx.restore();
-  };
-
-  // Subtle card-border specular glint as the expanding rounded-rect wavefront passes over horizontal borders
-  const drawBorderCaustics = (wave, exp, bandW, fadeEnv, isLight, opMul) => {
-    const segs = wave.borders;
-    if (!segs || !segs.length) return;
-    const hitBand = bandW * 0.58;
-    const baseA = (isLight ? 0.28 : 0.22) * fadeEnv * opMul;
-    if (baseA < 0.012) return;
-
-    fxCtx.save();
-    fxCtx.globalCompositeOperation = isLight ? 'screen' : 'lighter';
-    fxCtx.lineCap = 'round';
-    const { boxCx, boxCy, hw, hh, boxR, pal } = wave;
-    const pearl = isLight ? [255, 255, 255] : pal.crest;
-
-    for (let i = 0; i < segs.length; i++) {
-      const seg = segs[i];
-      const midX = (seg.x1 + seg.x2) * 0.5;
-      const { sd } = evalRoundedBoxSdf(midX, seg.y, boxCx, boxCy, hw, hh, boxR);
-      const diff = Math.abs(sd - exp);
-      if (diff >= hitBand) continue;
-      const env = Math.cos((diff / hitBand) * Math.PI * 0.5);
-      const a = env * env * baseA * seg.weight;
-      if (a < 0.012) continue;
-
-      const grad = fxCtx.createLinearGradient(seg.x1, seg.y, seg.x2, seg.y);
-      grad.addColorStop(0, rgba(pal.outer, 0));
-      grad.addColorStop(0.25, rgba(pal.outer, a * 0.62));
-      grad.addColorStop(0.50, rgba(pearl, Math.min(0.52, a * 1.1)));
-      grad.addColorStop(0.75, rgba(pal.edge, a * 0.62));
-      grad.addColorStop(1, rgba(pal.edge, 0));
-      fxCtx.strokeStyle = grad;
-      fxCtx.lineWidth = isLight ? 1.4 : 1.15;
-      fxCtx.beginPath();
-      fxCtx.moveTo(seg.x1, seg.y);
-      fxCtx.lineTo(seg.x2, seg.y);
-      fxCtx.stroke();
-    }
-    fxCtx.restore();
+  const makeGenreHorizGrad = (leftX, paneW, pal, alphaPeak, shift = 0) => {
+    const g = fxCtx.createLinearGradient(leftX, 0, leftX + paneW, 0);
+    const cLeft = shift > 0 ? pal.secondary : pal.counter;
+    const cRight = shift > 0 ? pal.counter : pal.secondary;
+    g.addColorStop(0.00, rgba(cLeft, 0));
+    g.addColorStop(0.14, rgba(cLeft, alphaPeak * 0.55));
+    g.addColorStop(0.32, rgba(pal.primary, alphaPeak * 0.92));
+    g.addColorStop(0.50, rgba(pal.accent, alphaPeak * 1.05));
+    g.addColorStop(0.68, rgba(pal.primary, alphaPeak * 0.92));
+    g.addColorStop(0.86, rgba(cRight, alphaPeak * 0.55));
+    g.addColorStop(1.00, rgba(cRight, 0));
+    return g;
   };
 
   const triggerSendWave = (originEl = null) => {
+    if (reduceMotion) return;
     const { paneEl, rect } = getContentPaneTarget();
     const card = document.querySelector('.surface-composer-card') || originEl;
-    let boxW = Math.min(rect.width * 0.72, 760);
-    let boxH = 108;
-    let boxL = rect.left + (rect.width - boxW) * 0.5;
-    let boxT = rect.top + rect.height - boxH - 18;
-    let boxR = parseFloat(FORMS[currentForm]?.ui?.compRadius) || 20;
+    let originX = rect.left + rect.width * 0.5;
+    let originY = rect.top + rect.height - 24;
 
     if (card && typeof card.getBoundingClientRect === 'function') {
       const br = card.getBoundingClientRect();
-      if (br.width > 120 && br.height > 32) {
-        boxL = br.left;
-        boxT = br.top;
-        boxW = br.width;
-        boxH = br.height;
-        try {
-          const csR = parseFloat(window.getComputedStyle(card).borderTopLeftRadius);
-          if (Number.isFinite(csR) && csR > 4) boxR = csR;
-        } catch {}
+      if (br.width > 40 && br.height > 20) {
+        originX = br.left + br.width * 0.5;
+        originY = br.top + 6;
       }
     }
 
-    const isLight = detectLightMode();
-    const basePal = SEND_WAVE_PALETTES[currentForm] || SEND_WAVE_PALETTES.prism;
-    const pal = isLight
-      ? {
-          outer: [158, 178, 214],
-          mid:   [134, 158, 206],
-          inner: [112, 142, 194],
-          edge:  [146, 168, 210],
-          crest: [255, 255, 255]
-        }
-      : basePal;
+    const formKey = SEND_WAVE_GENRES[currentForm] ? currentForm : 'prism';
+    const genre = SEND_WAVE_GENRES[formKey];
+    const baseU = Math.max(0.20, Math.min(0.80, (originX - rect.left) / Math.max(1, rect.width)));
+    const peakU = Math.max(0.28, Math.min(0.72, baseU + (Math.random() - 0.5) * 0.24));
+    const dir = Math.random() > 0.5 ? 1 : -1;
+    const dur = Math.max(0.52, Math.min(1.15, (genre.baseDurMs / Math.max(0.5, SEND_WAVE_CONFIG.speedMul)) / 1000));
 
-    // Graceful degradation for prefers-reduced-motion: subtle rounded-rect rim pulse around composer
-    if (reduceMotion) {
-      if (!SEND_WAVE_CONFIG.reducedMotionPulse) return;
-      sendWaves.push({
-        reduced: true,
-        paneEl,
-        rect,
-        boxL,
-        boxT,
-        boxW,
-        boxH,
-        boxR,
-        pal,
-        elapsed: 0,
-        dur: 0.34
-      });
-      return;
+    // Per-send randomized EQ spectrum heights (unique musical rhythm on each send)
+    const eqCount = formKey === 'prism' ? 48 : 36;
+    const eqPhase = Math.random() * Math.PI * 2;
+    const eqBars = [];
+    for (let i = 0; i < eqCount; i++) {
+      const u = (i + 0.5) / eqCount;
+      const env = Math.pow(Math.sin(u * Math.PI), 0.85);
+      const peak = 0.28 + 0.72 * Math.abs(Math.sin(u * 11 + eqPhase) * Math.cos(u * 6.5 - eqPhase * 0.7));
+      eqBars.push(env * (0.4 + 0.6 * peak) * (0.7 + Math.random() * 0.5));
     }
 
-    const fw = window.innerWidth;
-    const fh = window.innerHeight;
-    const maxExpand = Math.max(
-      boxT,
-      boxL,
-      fw - (boxL + boxW),
-      fh - (boxT + boxH)
-    ) + SEND_WAVE_CONFIG.bandWidth * 0.85;
-
-    const dur = Math.max(0.58, Math.min(1.1, SEND_WAVE_CONFIG.durationMs / 1000));
-    const boxCx = boxL + boxW * 0.5;
-    const boxCy = boxT + boxH * 0.5;
-    const hw = boxW * 0.5;
-    const hh = boxH * 0.5;
-
-    // Sparse airy motes seeded evenly along the top edge & upper rounded corners of the composer
     const moteN = Math.max(0, Math.min(20, Math.round(SEND_WAVE_CONFIG.moteCount)));
     const motes = Array.from({ length: moteN }, (_, idx) => ({
-      u: ((idx + 0.5) / Math.max(1, moteN)) * 0.92 + 0.04 + (Math.random() - 0.5) * 0.04,
-      lagFrac: 0.04 + Math.random() * 0.14,
-      driftX: (Math.random() - 0.5) * 18,
-      yOff: 10 + Math.random() * 24,
-      r: 0.9 + Math.random() * 1.25,
+      u: 0.12 + Math.random() * 0.76,
+      lag: 0.03 + Math.random() * 0.14,
+      offsetY: 8 + Math.random() * 34,
+      driftX: (Math.random() - 0.5) * 26,
+      r: 0.85 + Math.random() * 1.15,
       phase: Math.random() * Math.PI * 2,
-      kind: idx % 3
+      lifeScale: 0.62 + Math.random() * 0.36,
+      colKind: idx % 3
     }));
 
     if (sendWaves.length >= SEND_WAVE_CONFIG.maxConcurrent) {
-      sendWaves[0].elapsed = Math.max(sendWaves[0].elapsed, sendWaves[0].dur * 0.76);
+      sendWaves[0].elapsed = Math.max(sendWaves[0].elapsed, sendWaves[0].dur * 0.78);
     }
 
+    const localOriginY = Math.min(rect.height - 14, Math.max(rect.height * 0.60, originY - rect.top));
     sendWaves.push({
-      reduced: false,
+      formKey,
+      genre,
       paneEl,
       rect,
-      boxL,
-      boxT,
-      boxW,
-      boxH,
-      boxR,
-      boxCx,
-      boxCy,
-      hw,
-      hh,
-      localCx: boxCx - rect.left,
-      localCy: boxCy - rect.top,
-      maxExpand,
-      pal,
+      originU: baseU,
+      peakU,
+      localOriginY,
+      dir,
+      seed: Math.random() * Math.PI * 2,
+      archDepth: (formKey === 'concussive' ? 34 : 44) + Math.random() * 16,
+      tilt: dir * (6 + Math.random() * 16),
+      chordHarm: formKey === 'kinetic'
+        ? (4 + Math.floor(Math.random() * 3))
+        : (formKey === 'concussive' ? (2 + Math.random() * 1.5) : (3 + Math.random() * 2)),
+      vibAmp: formKey === 'concussive' ? 4.4 : (formKey === 'ethereal' ? 5.0 : 2.9),
+      vibSpeed: formKey === 'kinetic' ? 5.6 : (formKey === 'ethereal' ? 2.6 : 4.0),
+      width: SEND_WAVE_CONFIG.waveWidth * (formKey === 'concussive' ? 1.15 : 1.0),
+      refract: SEND_WAVE_CONFIG.refractionScale * genre.refractMul,
+      eqBars,
       motes,
       elapsed: 0,
       dur,
       bodyLag: SEND_WAVE_CONFIG.bodyPhaseLagMs / 1000,
-      wakeLag: SEND_WAVE_CONFIG.wakePhaseLagMs / 1000,
-      borders: capturePaneBorders(paneEl, rect)
+      wakeLag: SEND_WAVE_CONFIG.wakePhaseLagMs / 1000
     });
 
     if (paneEl && SEND_WAVE_CONFIG.refractionScale > 0.2 && ensureLensFilter()) {
@@ -1419,185 +1292,341 @@
       return;
     }
 
+    waveClockSec += dt;
+    const nowSec = waveClockSec;
     const isLight = detectLightMode();
-    const opMul = Math.max(0.1, Math.min(1.6, SEND_WAVE_CONFIG.opacity));
-    const cornerGrow = SEND_WAVE_CONFIG.cornerGrowth;
-    const activeLensWaves = [];
+    const opMul = Math.max(0.25, Math.min(1.6, SEND_WAVE_CONFIG.opacity));
+    const activeLensInfos = [];
     let lensRect = null;
+    let maxRefract = 0;
 
     for (let i = sendWaves.length - 1; i >= 0; i--) {
       const wave = sendWaves[i];
       wave.elapsed += dt;
-
-      if (wave.reduced) {
-        const p = wave.elapsed / wave.dur;
-        if (p >= 1) { sendWaves.splice(i, 1); continue; }
-        const env = Math.sin(p * Math.PI) * (1 - p * 0.35);
-        const { boxL, boxT, boxW, boxH, boxR, pal } = wave;
-        fxCtx.save();
-        fxCtx.globalCompositeOperation = isLight ? 'multiply' : 'screen';
-        if ('filter' in fxCtx) fxCtx.filter = 'blur(8px)';
-        fxCtx.strokeStyle = rgba(pal.outer, (isLight ? 0.22 : 0.28) * env * opMul);
-        fxCtx.lineWidth = 6;
-        traceRoundedRect(fxCtx, boxL - 3, boxT - 3, boxW + 6, boxH + 6, boxR + 3);
-        fxCtx.stroke();
-        fxCtx.restore();
-        continue;
-      }
-
-      const totalLife = wave.dur + wave.wakeLag + 0.06;
+      const totalLife = wave.dur + wave.wakeLag + 0.072;
       if (wave.elapsed >= totalLife) {
         sendWaves.splice(i, 1);
         continue;
       }
 
-      const tLead = Math.max(0, Math.min(1, wave.elapsed / wave.dur));
-      const tBody = Math.max(0, Math.min(1, (wave.elapsed - wave.bodyLag) / wave.dur));
-      const tWake = Math.max(0, Math.min(1, (wave.elapsed - wave.wakeLag) / wave.dur));
+      const pFront = Math.max(0, Math.min(1, wave.elapsed / wave.dur));
+      const pBody  = Math.max(0, Math.min(1, (wave.elapsed - wave.bodyLag) / wave.dur));
+      const pWake  = Math.max(0, Math.min(1, (wave.elapsed - wave.wakeLag) / wave.dur));
 
-      const eLead = easeSpatial(tLead);
-      const eBody = easeSpatial(tBody);
-      const eWake = easeSpatial(tWake);
+      const eFront = cubicBezier16(pFront);
+      const eBody  = cubicBezier16(pBody);
+      const eWake  = cubicBezier16(pWake);
 
-      const leadEnv = tLead < 1 ? Math.sin(Math.min(1, tLead * 5.0) * Math.PI * 0.5) * Math.pow(1 - tLead, 1.18) : 0;
-      const bodyEnv = (wave.elapsed > wave.bodyLag && tBody < 1)
-        ? Math.sin(Math.min(1, tBody * 4.4) * Math.PI * 0.5) * Math.pow(1 - tBody, 1.25)
+      const frontEnv = pFront < 1 ? Math.sin(Math.min(1, pFront * 5.2) * Math.PI * 0.5) * Math.pow(1 - pFront, 1.16) * opMul : 0;
+      const bodyEnv  = (wave.elapsed > wave.bodyLag && pBody < 1)
+        ? Math.sin(Math.min(1, pBody * 4.8) * Math.PI * 0.5) * Math.pow(1 - pBody, 1.26) * opMul
         : 0;
-      const wakeEnv = (wave.elapsed > wave.wakeLag && tWake < 1)
-        ? Math.sin(Math.min(1, tWake * 3.6) * Math.PI * 0.5) * Math.pow(1 - tWake, 1.65)
+      const wakeEnv  = (wave.elapsed > wave.wakeLag && pWake < 1)
+        ? Math.sin(Math.min(1, pWake * 5.0) * Math.PI * 0.5) * Math.pow(1 - pWake, 1.80) * opMul
         : 0;
 
-      const expLead = 2 + eLead * wave.maxExpand;
-      const expBody = eBody * wave.maxExpand;
-      const expWake = eWake * wave.maxExpand;
-      const bandW = SEND_WAVE_CONFIG.bandWidth * (0.68 + 0.50 * eLead);
-      const { boxL, boxT, boxW, boxH, boxR, pal } = wave;
-
-      if (bodyEnv > 0.02 && SEND_WAVE_CONFIG.refractionScale > 0.2) {
-        activeLensWaves.push({ wave, exp: expBody, bandW: bandW * 0.72, fade: bodyEnv });
+      if (bodyEnv > 0.02 && wave.refract > 0.2 && SEND_WAVE_CONFIG.refractionScale > 0.2) {
+        const effRefract = wave.refract * Math.min(1.25, bodyEnv / Math.max(0.35, opMul));
+        maxRefract = Math.max(maxRefract, effRefract);
+        activeLensInfos.push({ wave, eBody, fade: Math.min(1.15, bodyEnv / Math.max(0.35, opMul)) });
         if (!lensRect) lensRect = wave.rect;
       }
 
-      const strokeExpandedBox = (exp, lineW, style) => {
-        if (exp < -10) return;
-        const rx = boxL - exp;
-        const ry = boxT - exp;
-        const rw = boxW + exp * 2;
-        const rh = boxH + exp * 2;
-        const rr = boxR + Math.max(0, exp) * cornerGrow;
-        fxCtx.strokeStyle = style;
-        fxCtx.lineWidth = lineW;
-        traceRoundedRect(fxCtx, rx, ry, rw, rh, rr);
-        fxCtx.stroke();
+      const pal = isLight ? wave.genre.lightPal : wave.genre.darkPal;
+      const { rect } = wave;
+      const pL = rect.left;
+      const pT = rect.top;
+      const pW = rect.width;
+      const pH = rect.height;
+      const steps = 68;
+
+      const buildPts = (e) => {
+        const pts = [];
+        for (let k = 0; k <= steps; k++) {
+          const u = k / steps;
+          pts.push([pL + u * pW, pT + evalWaveArchLocalY(u, e, wave, nowSec)]);
+        }
+        return pts;
       };
 
-      // ── 1. Wide Creamy Multi-Tone Rounded-Rect Aurora Band (0ms lead) ──
-      if (leadEnv > 0.012) {
-        const peakA = (isLight ? 0.22 : 0.30) * leadEnv * opMul;
+      fxCtx.save();
+      // Clip strictly inside the visible message viewport so sidebars & outer frame stay untouched
+      fxCtx.beginPath();
+      fxCtx.rect(pL, pT, pW, pH);
+      fxCtx.clip();
 
-        // Softly blurred 3-band spectral rounded-rect halo (inner deep -> mid velvet -> outer warm/cyan glow)
+      // ── Layer 3: Trailing Acoustic Reverb Mist + Sparse Sparks (+56ms lag) ──
+      if (wakeEnv > 0.012) {
+        const ptsWake = buildPts(eWake);
+        const wakeDepth = wave.width * 1.45;
+        const midY = ptsWake[steps >> 1][1];
+
         fxCtx.save();
         fxCtx.globalCompositeOperation = isLight ? 'multiply' : 'screen';
-        if ('filter' in fxCtx) fxCtx.filter = `blur(${Math.round(18 + eLead * 14)}px)`;
-
-        // Inner trailing indigo/deep wash
-        if (expLead > bandW * 0.22) {
-          strokeExpandedBox(expLead - bandW * 0.28, bandW * 0.44, rgba(pal.inner, peakA * 0.58));
+        fxCtx.beginPath();
+        for (let k = 0; k <= steps; k++) {
+          if (k === 0) fxCtx.moveTo(ptsWake[k][0], ptsWake[k][1]);
+          else fxCtx.lineTo(ptsWake[k][0], ptsWake[k][1]);
         }
-        // Core mid velvet band
-        strokeExpandedBox(expLead, bandW * 0.48, rgba(pal.mid, peakA * 0.86));
-        // Outer leading luminous mist
-        strokeExpandedBox(expLead + bandW * 0.24, bandW * 0.40, rgba(pal.outer, peakA * 0.82));
+        for (let k = steps; k >= 0; k--) {
+          const u = k / steps;
+          fxCtx.lineTo(ptsWake[k][0], ptsWake[k][1] + wakeDepth * (0.4 + 0.6 * Math.sin(u * Math.PI)));
+        }
+        fxCtx.closePath();
+        const wg = fxCtx.createLinearGradient(0, midY - 4, 0, midY + wakeDepth);
+        const wa = (isLight ? 0.10 : 0.14) * wakeEnv;
+        wg.addColorStop(0, rgba(pal.primary, wa));
+        wg.addColorStop(0.55, rgba(pal.secondary, wa * 0.42));
+        wg.addColorStop(1, rgba(pal.secondary, 0));
+        fxCtx.fillStyle = wg;
+        fxCtx.fill();
         fxCtx.restore();
 
-        // Delicate luminous rounded-rect crest rim (echoes the sleek rounded-box top edge from the reference!)
-        fxCtx.save();
-        fxCtx.globalCompositeOperation = isLight ? 'screen' : 'screen';
-        const rx = boxL - expLead;
-        const ry = boxT - expLead;
-        const rw = boxW + expLead * 2;
-        const rh = boxH + expLead * 2;
-        const rr = boxR + expLead * cornerGrow;
-
-        // Soft 5px inner glow under the crest
-        if ('filter' in fxCtx) fxCtx.filter = 'blur(4px)';
-        const glowGrad = fxCtx.createLinearGradient(0, ry, 0, ry + rh);
-        const rimA = (isLight ? 0.42 : 0.38) * leadEnv * opMul;
-        glowGrad.addColorStop(0.00, rgba(pal.crest, rimA * 0.72));
-        glowGrad.addColorStop(0.35, rgba(pal.outer, rimA * 0.48));
-        glowGrad.addColorStop(0.75, rgba(pal.mid,   rimA * 0.24));
-        glowGrad.addColorStop(1.00, rgba(pal.inner, rimA * 0.08));
-        fxCtx.strokeStyle = glowGrad;
-        fxCtx.lineWidth = 4.2;
-        traceRoundedRect(fxCtx, rx, ry, rw, rh, rr);
-        fxCtx.stroke();
-        fxCtx.restore();
-
-        // Ultra-fine 1.25px pearl-tinted rounded-rect edge highlight (stronger at top & rounded shoulders, soft below)
-        fxCtx.save();
-        fxCtx.globalCompositeOperation = 'screen';
-        const crestGrad = fxCtx.createLinearGradient(0, ry, 0, ry + rh);
-        crestGrad.addColorStop(0.00, rgba(pal.crest, Math.min(0.68, rimA * 1.05)));
-        crestGrad.addColorStop(0.30, rgba(pal.outer, rimA * 0.56));
-        crestGrad.addColorStop(0.70, rgba(pal.mid,   rimA * 0.22));
-        crestGrad.addColorStop(1.00, rgba(pal.inner, 0));
-        fxCtx.strokeStyle = crestGrad;
-        fxCtx.lineWidth = 1.25;
-        traceRoundedRect(fxCtx, rx, ry, rw, rh, rr);
-        fxCtx.stroke();
-        fxCtx.restore();
-      }
-
-      // ── 2. Beveled Glass Viewport-Edge Bloom & Card Border Caustics (+36ms body phase) ──
-      if (bodyEnv > 0.015) {
-        drawViewportEdgeBloom(wave, expBody, bandW, bodyEnv, isLight, opMul);
-        drawBorderCaustics(wave, expBody, bandW, bodyEnv, isLight, opMul);
-      }
-
-      // ── 3. Sparse Airy Stardust Trailing Along the Rounded-Rect Top Edge (+58ms wake phase) ──
-      if (wakeEnv > 0.015 && wave.motes.length) {
-        fxCtx.save();
-        fxCtx.globalCompositeOperation = isLight ? 'source-over' : 'screen';
-        const wakeL = boxL - expWake;
-        const wakeW = boxW + expWake * 2;
-        const wakeTop = boxT - expWake;
-        const wakeR = Math.min(boxR + expWake * cornerGrow, wakeW * 0.45);
-        for (let m = 0; m < wave.motes.length; m++) {
-          const mt = wave.motes[m];
-          const mp = Math.max(0, Math.min(1, tWake - mt.lagFrac));
-          if (mp <= 0.02 || mp >= 0.96) continue;
-          const mEnv = Math.sin(mp * Math.PI) * Math.pow(1 - mp, 0.85);
-          const mx = wakeL + mt.u * wakeW + mt.driftX * mp;
-          // Follow rounded upper-corner curve subtly near left/right shoulders
-          const distFromEdge = Math.min(mx - wakeL, wakeL + wakeW - mx);
-          let cornerDrop = 0;
-          if (distFromEdge < wakeR) {
-            const dx = wakeR - distFromEdge;
-            cornerDrop = wakeR - Math.sqrt(Math.max(0, wakeR * wakeR - dx * dx));
+        // Sparse floating music sparks
+        if (wave.motes.length) {
+          fxCtx.save();
+          fxCtx.globalCompositeOperation = isLight ? 'source-over' : 'lighter';
+          const sparkCols = [pal.accent, pal.primary, pal.counter];
+          for (let m = 0; m < wave.motes.length; m++) {
+            const mt = wave.motes[m];
+            const pm = Math.max(0, Math.min(1, (pWake - mt.lag) / Math.max(0.25, mt.lifeScale)));
+            if (pm <= 0 || pm >= 1) continue;
+            const mx = pL + mt.u * pW + mt.driftX * pm;
+            const my = pT + evalWaveArchLocalY(mt.u, eWake, wave, nowSec) + mt.offsetY * (0.35 + pm * 0.9);
+            const twinkle = 0.45 + 0.55 * Math.sin(nowSec * 10 + mt.phase);
+            const ma = Math.sin(pm * Math.PI) * Math.pow(1 - pm, 1.25) * twinkle * (isLight ? 0.42 : 0.68) * opMul;
+            if (ma < 0.015) continue;
+            const col = sparkCols[mt.colKind];
+            const mg = fxCtx.createRadialGradient(mx, my, 0, mx, my, mt.r * 2.5);
+            mg.addColorStop(0, rgba(isLight ? col : pal.core, ma));
+            mg.addColorStop(0.5, rgba(col, ma * 0.55));
+            mg.addColorStop(1, rgba(col, 0));
+            fxCtx.fillStyle = mg;
+            fxCtx.beginPath();
+            fxCtx.arc(mx, my, mt.r * 2.5, 0, Math.PI * 2);
+            fxCtx.fill();
           }
-          const my = wakeTop + cornerDrop + mt.yOff * (0.4 + 0.6 * mp);
-          const twinkle = 0.55 + 0.45 * Math.sin(wave.elapsed * 8.5 + mt.phase);
-          const ma = (isLight ? 0.22 : 0.28) * mEnv * twinkle * opMul;
-          if (ma < 0.015) continue;
-          const col = mt.kind === 0 ? pal.outer : (mt.kind === 1 ? pal.edge : pal.crest);
-          const mg = fxCtx.createRadialGradient(mx, my, 0, mx, my, mt.r * 2.8);
-          mg.addColorStop(0, rgba(col, ma));
-          mg.addColorStop(0.45, rgba(col, ma * 0.35));
-          mg.addColorStop(1, rgba(col, 0));
-          fxCtx.fillStyle = mg;
+          fxCtx.restore();
+        }
+      }
+
+      // ── Layer 2: DJ Sona Genre-Specific Acoustic Body (+36ms lag) ──
+      if (bodyEnv > 0.012) {
+        const ptsBody = buildPts(eBody);
+        const halfB = wave.width * 0.66;
+        const midY = ptsBody[steps >> 1][1];
+
+        fxCtx.save();
+        fxCtx.beginPath();
+        for (let k = 0; k <= steps; k++) {
+          const u = k / steps;
+          const t = 0.45 + 0.55 * Math.sin(u * Math.PI);
+          const yTop = ptsBody[k][1] - halfB * 0.36 * t;
+          if (k === 0) fxCtx.moveTo(ptsBody[k][0], yTop);
+          else fxCtx.lineTo(ptsBody[k][0], yTop);
+        }
+        for (let k = steps; k >= 0; k--) {
+          const u = k / steps;
+          const t = 0.45 + 0.55 * Math.sin(u * Math.PI);
+          fxCtx.lineTo(ptsBody[k][0], ptsBody[k][1] + halfB * 1.15 * t);
+        }
+        fxCtx.closePath();
+
+        fxCtx.save();
+        fxCtx.clip();
+        fxCtx.globalCompositeOperation = isLight ? 'multiply' : 'screen';
+        const ba = (isLight ? 0.16 : 0.22) * bodyEnv;
+        const vg = fxCtx.createLinearGradient(0, midY - halfB * 0.4, 0, midY + halfB * 1.2);
+        vg.addColorStop(0.00, rgba(pal.accent, 0));
+        vg.addColorStop(0.24, rgba(pal.primary, ba * 0.96));
+        vg.addColorStop(0.58, rgba(pal.secondary, ba * 0.64));
+        vg.addColorStop(1.00, rgba(pal.counter, 0));
+        fxCtx.fillStyle = vg;
+        fxCtx.fillRect(pL, pT, pW, pH);
+        fxCtx.fillStyle = makeGenreHorizGrad(pL, pW, pal, (isLight ? 0.12 : 0.18) * bodyEnv, wave.dir);
+        fxCtx.fillRect(pL, pT, pW, pH);
+        fxCtx.restore();
+
+        // Genre-specific DJ Sona acoustic geometry
+        fxCtx.globalCompositeOperation = isLight ? 'source-over' : 'lighter';
+
+        if (wave.formKey === 'kinetic') {
+          // Kinetic (Electro House): crisp micro-EQ crest ticks + agile counter-string
+          const n = wave.eqBars.length;
+          for (let b = 1; b < n - 1; b++) {
+            const u = (b + 0.5) / n;
+            const bx = pL + u * pW;
+            const by = pT + evalWaveArchLocalY(u, eBody, wave, nowSec);
+            const pulse = 0.55 + 0.45 * Math.sin(u * 22 - nowSec * 14 + wave.seed);
+            const barH = (5 + wave.eqBars[b] * 18 * pulse) * Math.sin(u * Math.PI);
+            if (barH < 2.2) continue;
+            const col = b % 4 === 0 ? pal.accent : pal.primary;
+            const tg = fxCtx.createLinearGradient(0, by - barH * 0.55, 0, by + barH * 0.75);
+            const ta = (isLight ? 0.42 : 0.52) * bodyEnv;
+            tg.addColorStop(0, rgba(col, 0));
+            tg.addColorStop(0.45, rgba(col, ta));
+            tg.addColorStop(1, rgba(pal.secondary, 0));
+            fxCtx.fillStyle = tg;
+            fxCtx.fillRect(bx - 1.0, by - barH * 0.55, 2.0, barH * 1.3);
+          }
           fxCtx.beginPath();
-          fxCtx.arc(mx, my, mt.r * 2.8, 0, Math.PI * 2);
-          fxCtx.fill();
+          for (let k = 0; k <= steps; k++) {
+            const u = k / steps;
+            const osc = Math.sin(u * Math.PI * 10 - nowSec * 16 + wave.seed) * 2.4 * Math.sin(u * Math.PI);
+            const x = ptsBody[k][0];
+            const y = ptsBody[k][1] + 7 + osc;
+            if (k === 0) fxCtx.moveTo(x, y);
+            else fxCtx.lineTo(x, y);
+          }
+          fxCtx.strokeStyle = makeGenreHorizGrad(pL, pW, pal, (isLight ? 0.34 : 0.44) * bodyEnv, -wave.dir);
+          fxCtx.lineWidth = 1.1;
+          fxCtx.stroke();
+
+        } else if (wave.formKey === 'concussive') {
+          // Concussive (Sub-Bass): twin vibrating bassline oscilloscope waveforms
+          for (let sIdx = 0; sIdx < 2; sIdx++) {
+            fxCtx.beginPath();
+            for (let k = 0; k <= steps; k++) {
+              const u = k / steps;
+              const envX = Math.pow(Math.sin(u * Math.PI), 1.2);
+              const bassWave = (
+                Math.sin(u * Math.PI * (sIdx === 0 ? 7.5 : 5.2) + nowSec * (sIdx === 0 ? 11 : -8.5) + wave.seed) * 0.65 +
+                Math.sin(u * Math.PI * 15 - nowSec * 15 + sIdx) * 0.35
+              ) * (sIdx === 0 ? 9.5 : 6.5) * envX * (1 - pBody * 0.45);
+              const x = ptsBody[k][0];
+              const y = ptsBody[k][1] + (sIdx === 0 ? 4 : 13) + bassWave;
+              if (k === 0) fxCtx.moveTo(x, y);
+              else fxCtx.lineTo(x, y);
+            }
+            fxCtx.strokeStyle = sIdx === 0
+              ? makeGenreHorizGrad(pL, pW, pal, (isLight ? 0.48 : 0.56) * bodyEnv, 1)
+              : rgba(pal.secondary, (isLight ? 0.30 : 0.38) * bodyEnv);
+            fxCtx.lineWidth = sIdx === 0 ? 1.8 : 1.25;
+            fxCtx.stroke();
+          }
+
+        } else if (wave.formKey === 'ethereal') {
+          // Ethereal (Ambient Trance): 3-strand braided Ethwahl harp-synth harmonic chords
+          const strands = [
+            { freq: 3.2, sp: 3.6,  amp: 8.5,  yOff: 2,  col: pal.accent,  lw: 1.25, a: 0.52 },
+            { freq: 4.4, sp: -2.8, amp: 6.5,  yOff: 8,  col: pal.primary, lw: 1.15, a: 0.46 },
+            { freq: 2.5, sp: 2.2,  amp: 10.5, yOff: 14, col: pal.counter, lw: 1.00, a: 0.38 }
+          ];
+          for (let s = 0; s < strands.length; s++) {
+            const st = strands[s];
+            fxCtx.beginPath();
+            for (let k = 0; k <= steps; k++) {
+              const u = k / steps;
+              const envX = Math.pow(Math.sin(u * Math.PI), 1.45);
+              const dy = Math.sin(u * Math.PI * st.freq + nowSec * st.sp + wave.seed) * st.amp * envX;
+              const x = ptsBody[k][0];
+              const y = ptsBody[k][1] + st.yOff + dy;
+              if (k === 0) fxCtx.moveTo(x, y);
+              else fxCtx.lineTo(x, y);
+            }
+            const sg = fxCtx.createLinearGradient(pL, 0, pL + pW, 0);
+            const sa = st.a * (isLight ? 0.85 : 1.0) * bodyEnv;
+            sg.addColorStop(0.00, rgba(st.col, 0));
+            sg.addColorStop(0.20, rgba(st.col, sa * 0.65));
+            sg.addColorStop(0.50, rgba(isLight ? st.col : pal.core, sa));
+            sg.addColorStop(0.80, rgba(st.col, sa * 0.65));
+            sg.addColorStop(1.00, rgba(st.col, 0));
+            fxCtx.strokeStyle = sg;
+            fxCtx.lineWidth = st.lw;
+            fxCtx.stroke();
+          }
+
+        } else {
+          // Prism (Remix Festival): dancing vertical luminous light-curtain equalizer filaments + cyan/rose synth chords
+          const n = wave.eqBars.length;
+          for (let b = 1; b < n - 1; b++) {
+            const u = (b + 0.5) / n;
+            const bx = pL + u * pW;
+            const by = pT + evalWaveArchLocalY(u, eBody, wave, nowSec);
+            const fold = 0.45 + 0.55 * Math.sin(u * Math.PI * 4.5 + nowSec * 4.2 + wave.seed);
+            const filH = (12 + wave.eqBars[b] * 34 * fold) * Math.sin(u * Math.PI);
+            if (filH < 4) continue;
+            const col = b % 3 === 0 ? pal.accent : (b % 3 === 1 ? pal.primary : pal.secondary);
+            const fg = fxCtx.createLinearGradient(0, by - filH * 0.35, 0, by + filH * 0.85);
+            const fa = (isLight ? 0.34 : 0.48) * bodyEnv * fold;
+            fg.addColorStop(0.00, rgba(col, 0));
+            fg.addColorStop(0.32, rgba(col, fa));
+            fg.addColorStop(0.62, rgba(isLight ? col : pal.core, fa * 0.85));
+            fg.addColorStop(1.00, rgba(pal.counter, 0));
+            fxCtx.fillStyle = fg;
+            fxCtx.fillRect(bx - 1.05, by - filH * 0.35, 2.1, filH * 1.2);
+          }
+          for (let s = 0; s < 2; s++) {
+            fxCtx.beginPath();
+            for (let k = 0; k <= steps; k++) {
+              const u = k / steps;
+              const envX = Math.pow(Math.sin(u * Math.PI), 1.25);
+              const dy = Math.sin(u * Math.PI * (s === 0 ? 6 : 8.5) + nowSec * (s === 0 ? 6.5 : -5.5) + wave.seed) * 4.2 * envX;
+              const x = ptsBody[k][0];
+              const y = ptsBody[k][1] + (s === 0 ? -2.2 : 6.5) + dy;
+              if (k === 0) fxCtx.moveTo(x, y);
+              else fxCtx.lineTo(x, y);
+            }
+            const col = s === 0 ? pal.accent : pal.primary;
+            const sg = fxCtx.createLinearGradient(pL, 0, pL + pW, 0);
+            const sa = (isLight ? 0.34 : 0.44) * bodyEnv;
+            sg.addColorStop(0, rgba(col, 0));
+            sg.addColorStop(0.22, rgba(col, sa * 0.75));
+            sg.addColorStop(0.50, rgba(col, sa));
+            sg.addColorStop(0.78, rgba(col, sa * 0.75));
+            sg.addColorStop(1, rgba(col, 0));
+            fxCtx.strokeStyle = sg;
+            fxCtx.lineWidth = s === 0 ? 1.35 : 1.15;
+            fxCtx.stroke();
+          }
         }
         fxCtx.restore();
       }
+
+      // ── Layer 1: Leading Hairline Crescendo Crest (1.3px + flowing acoustic glints, 0ms) ──
+      if (frontEnv > 0.012) {
+        const ptsFront = buildPts(eFront);
+        fxCtx.save();
+        fxCtx.globalCompositeOperation = isLight ? 'source-over' : 'lighter';
+        fxCtx.lineCap = 'round';
+
+        fxCtx.beginPath();
+        for (let k = 0; k <= steps; k++) {
+          if (k === 0) fxCtx.moveTo(ptsFront[k][0], ptsFront[k][1]);
+          else fxCtx.lineTo(ptsFront[k][0], ptsFront[k][1]);
+        }
+        fxCtx.strokeStyle = makeGenreHorizGrad(pL, pW, pal, (isLight ? 0.26 : 0.28) * frontEnv, wave.dir);
+        fxCtx.lineWidth = 4.4;
+        fxCtx.stroke();
+
+        const glint1 = Math.max(0.18, Math.min(0.82, wave.peakU + Math.sin(pFront * 4.0 + wave.seed) * 0.24));
+        const glint2 = Math.max(0.18, Math.min(0.82, (1 - wave.peakU) - Math.cos(pFront * 3.1 - wave.seed) * 0.20));
+        const ea = (isLight ? 0.76 : 0.78) * frontEnv;
+        const edgeG = fxCtx.createLinearGradient(pL, 0, pL + pW, 0);
+        const stops = [
+          [0.00, pal.secondary, 0],
+          [0.14, pal.secondary, ea * 0.45],
+          [0.34, pal.primary, ea * 0.88],
+          [glint1, pal.core, Math.min(0.95, ea * 1.20)],
+          [glint2, pal.accent, Math.min(0.92, ea * 1.02)],
+          [0.66, pal.primary, ea * 0.88],
+          [0.86, pal.counter, ea * 0.45],
+          [1.00, pal.counter, 0]
+        ].sort((a, b) => a[0] - b[0]);
+        for (let s = 0; s < stops.length; s++) {
+          edgeG.addColorStop(stops[s][0], rgba(stops[s][1], stops[s][2]));
+        }
+        fxCtx.strokeStyle = edgeG;
+        fxCtx.lineWidth = 1.3;
+        fxCtx.stroke();
+        fxCtx.restore();
+      }
+
+      fxCtx.restore(); // end pane clip
     }
 
-    // Update rounded-rectangle SDF spatial medium distortion map (or cleanly remove SVG filter once idle)
-    if (activeLensWaves.length && activeLensTarget && lensRect) {
-      const maxFade = Math.max(...activeLensWaves.map((item) => item.fade));
-      const peakScale = SEND_WAVE_CONFIG.refractionScale * (0.42 + 0.58 * maxFade);
-      updateRoundedRectLensMap(activeLensWaves, lensRect, peakScale);
+    if (activeLensInfos.length && activeLensTarget && lensRect && maxRefract >= 0.25) {
+      updateArchedLensMap(activeLensInfos, lensRect, maxRefract, nowSec);
     } else if (activeLensTarget) {
       clearLensFilter();
     }
@@ -1967,6 +1996,51 @@
           }).join('')}
         </div>
       </div>
+
+      <div style="display:flex;flex-direction:column;gap:7px;padding-top:6px;border-top:1px solid rgba(${c1},0.12);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <button type="button" data-wave-tuner-toggle style="display:inline-flex;align-items:center;gap:4px;border:none;background:transparent;padding:0;font-size:10.5px;font-weight:600;letter-spacing:0.05em;font-family:${titleFont};color:rgba(230,240,255,0.84);cursor:pointer;">
+            <span>SEND WAVE · 声波调参</span>
+            <span style="font-size:9px;opacity:0.72;">${waveTunerOpen ? '▾' : '▸'}</span>
+          </button>
+          <div style="display:inline-flex;align-items:center;gap:5px;">
+            <button type="button" data-wave-preview style="border:1px solid rgba(${c1},0.34);background:${ui.activeBtnBg};color:#f4f8ff;border-radius:${ui.closeRadius};padding:1.5px 8px;font-size:10px;cursor:pointer;">试发</button>
+            ${waveTunerOpen ? `<button type="button" data-wave-reset style="border:1px solid rgba(${c1},0.18);background:rgba(${c1},0.05);color:rgba(218,230,248,0.76);border-radius:${ui.closeRadius};padding:1.5px 7px;font-size:10px;cursor:pointer;">重置</button>` : ''}
+          </div>
+        </div>
+        ${waveTunerOpen ? `
+          <div style="display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-radius:${ui.cardRadius};background:rgba(${c1},0.04);border:1px solid rgba(${c1},0.12);">
+            <label style="display:flex;flex-direction:column;gap:2px;font-size:10.5px;">
+              <div style="display:flex;justify-content:space-between;color:rgba(218,230,248,0.78);">
+                <span>速度倍率</span>
+                <span data-wv-val="speedMul" style="font-family:${titleFont};font-variant-numeric:tabular-nums;color:rgb(${c1});">${SEND_WAVE_CONFIG.speedMul.toFixed(2)}×</span>
+              </div>
+              <input data-wv-inp="speedMul" type="range" min="0.80" max="1.25" step="0.05" value="${SEND_WAVE_CONFIG.speedMul.toFixed(2)}" style="width:100%;height:14px;accent-color:rgb(${c1});cursor:pointer;margin:0;" />
+            </label>
+            <label style="display:flex;flex-direction:column;gap:2px;font-size:10.5px;">
+              <div style="display:flex;justify-content:space-between;color:rgba(218,230,248,0.78);">
+                <span>波体宽度</span>
+                <span data-wv-val="waveWidth" style="font-family:${titleFont};font-variant-numeric:tabular-nums;color:rgb(${c1});">${Math.round(SEND_WAVE_CONFIG.waveWidth)}px</span>
+              </div>
+              <input data-wv-inp="waveWidth" type="range" min="28" max="80" step="2" value="${Math.round(SEND_WAVE_CONFIG.waveWidth)}" style="width:100%;height:14px;accent-color:rgb(${c1});cursor:pointer;margin:0;" />
+            </label>
+            <label style="display:flex;flex-direction:column;gap:2px;font-size:10.5px;">
+              <div style="display:flex;justify-content:space-between;color:rgba(218,230,248,0.78);">
+                <span>空间折射强度</span>
+                <span data-wv-val="refractionScale" style="font-family:${titleFont};font-variant-numeric:tabular-nums;color:rgb(${c1});">${Math.round(SEND_WAVE_CONFIG.refractionScale)}px</span>
+              </div>
+              <input data-wv-inp="refractionScale" type="range" min="0" max="24" step="1" value="${Math.round(SEND_WAVE_CONFIG.refractionScale)}" style="width:100%;height:14px;accent-color:rgb(${c1});cursor:pointer;margin:0;" />
+            </label>
+            <label style="display:flex;flex-direction:column;gap:2px;font-size:10.5px;">
+              <div style="display:flex;justify-content:space-between;color:rgba(218,230,248,0.78);">
+                <span>整体存在感</span>
+                <span data-wv-val="opacity" style="font-family:${titleFont};font-variant-numeric:tabular-nums;color:rgb(${c1});">${Math.round(SEND_WAVE_CONFIG.opacity * 100)}%</span>
+              </div>
+              <input data-wv-inp="opacity" type="range" min="45" max="150" step="5" value="${Math.round(SEND_WAVE_CONFIG.opacity * 100)}" style="width:100%;height:14px;accent-color:rgb(${c1});cursor:pointer;margin:0;" />
+            </label>
+          </div>
+        ` : ''}
+      </div>
     `;
 
     const closeBtn = hud.querySelector('[data-hud-close]');
@@ -1977,11 +2051,67 @@
         if (lvl && INTENSITY_PRESETS[lvl]) setIntensityLevel(lvl);
       });
     });
+
+    const tunerToggle = hud.querySelector('[data-wave-tuner-toggle]');
+    if (tunerToggle) {
+      tunerToggle.addEventListener('click', () => {
+        waveTunerOpen = !waveTunerOpen;
+        renderHud();
+      });
+    }
+    const previewBtn = hud.querySelector('[data-wave-preview]');
+    if (previewBtn) {
+      previewBtn.addEventListener('click', () => {
+        triggerSendWave();
+      });
+    }
+    const resetBtn = hud.querySelector('[data-wave-reset]');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        resetSendWaveConfig();
+        renderHud();
+        triggerSendWave();
+      });
+    }
+    hud.querySelectorAll('[data-wv-inp]').forEach((inp) => {
+      const key = inp.getAttribute('data-wv-inp');
+      const readout = hud.querySelector(`[data-wv-val="${key}"]`);
+      inp.addEventListener('pointerdown', () => { isTuningDrag = true; });
+      const endDrag = () => { isTuningDrag = false; };
+      inp.addEventListener('pointerup', endDrag);
+      inp.addEventListener('pointercancel', endDrag);
+      inp.addEventListener('blur', endDrag);
+      inp.addEventListener('input', () => {
+        const raw = Number(inp.value);
+        if (key === 'speedMul') {
+          applySendWavePatch({ speedMul: raw });
+          if (readout) readout.textContent = `${SEND_WAVE_CONFIG.speedMul.toFixed(2)}×`;
+        } else if (key === 'waveWidth') {
+          applySendWavePatch({ waveWidth: raw });
+          if (readout) readout.textContent = `${Math.round(SEND_WAVE_CONFIG.waveWidth)}px`;
+        } else if (key === 'refractionScale') {
+          applySendWavePatch({ refractionScale: raw });
+          if (readout) readout.textContent = `${Math.round(SEND_WAVE_CONFIG.refractionScale)}px`;
+        } else if (key === 'opacity') {
+          applySendWavePatch({ opacity: raw / 100 });
+          if (readout) readout.textContent = `${Math.round(SEND_WAVE_CONFIG.opacity * 100)}%`;
+        }
+      });
+      inp.addEventListener('change', () => {
+        isTuningDrag = false;
+        triggerSendWave();
+      });
+    });
   };
+
+  let waveTunerOpen = true;
+  let isTuningDrag = false;
 
   const setHudOpen = (open) => {
     hudOpen = !!open;
     if (hudOpen) {
+      hud.style.maxHeight = 'calc(100vh - 72px)';
+      hud.style.overflowY = 'auto';
       renderHud();
       hud.style.display = 'flex';
       requestAnimationFrame(() => {
@@ -1989,14 +2119,21 @@
         hud.style.transform = 'translateY(0)';
       });
     } else {
+      isTuningDrag = false;
       hud.style.opacity = '0';
       hud.style.transform = 'translateY(8px)';
       setTimeout(() => { if (!hudOpen) hud.style.display = 'none'; }, 220);
     }
   };
 
-  const hudTimer = setInterval(() => { if (hudOpen && !destroyed) renderHud(); }, 2500);
-  const paintPulseShadow = () => { if (hudOpen) renderHud(); };
+  const hudTimer = setInterval(() => {
+    if (!hudOpen || destroyed || isTuningDrag) return;
+    if (document.activeElement && hud.contains && hud.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') {
+      return;
+    }
+    renderHud();
+  }, 2500);
+  const paintPulseShadow = () => { if (hudOpen && !isTuningDrag) renderHud(); };
 
   const setIntensityLevel = (lvl) => {
     if (!INTENSITY_PRESETS[lvl]) return;
@@ -2793,12 +2930,14 @@
       triggerSendWave(originEl || null);
     },
     setSendWaveConfig(patch) {
-      if (patch && typeof patch === 'object') {
-        for (const k of Object.keys(SEND_WAVE_CONFIG)) {
-          if (k in patch) SEND_WAVE_CONFIG[k] = patch[k];
-        }
-      }
-      return { ...SEND_WAVE_CONFIG };
+      const next = applySendWavePatch(patch, true);
+      if (hudOpen && !isTuningDrag) renderHud();
+      return next;
+    },
+    resetSendWaveConfig() {
+      const next = resetSendWaveConfig();
+      if (hudOpen && !isTuningDrag) renderHud();
+      return next;
     },
     getSendWaveConfig() {
       return { ...SEND_WAVE_CONFIG };
