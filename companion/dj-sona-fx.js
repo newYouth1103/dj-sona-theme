@@ -920,6 +920,19 @@
     html [role="listbox"] [role="option"]:hover {
       background-color: rgba(var(--sm-glass-accent, 56, 189, 248), 0.12) !important;
     }
+    /* Floating Overview panel ([data-testid="overview-panel-host-sibling"]) frosted Gaussian glass */
+    html [data-testid="overview-panel-host-sibling"] {
+      background-color: rgba(var(--sm-glass-rgb, 11, 9, 20), 0.24) !important;
+      backdrop-filter: blur(18px) saturate(160%) !important;
+      -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+      border: none !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 22px 52px -12px rgba(0, 0, 0, 0.56) !important;
+      transition: background-color 480ms ease !important;
+    }
+    html [data-testid="overview-panel-host-sibling"] [data-testid^="overview-panel-row-"]:hover {
+      background-color: rgba(var(--sm-glass-accent, 56, 189, 248), 0.12) !important;
+    }
+
     /* Prevent double-blur stacking inside nested cards */
     html [data-main-content-body]:not(:has([data-testid="conversation-view"])) :is(.agy-card, .bg-card) :is(.agy-card, .bg-card, .surface-opaque) {
       backdrop-filter: none !important;
