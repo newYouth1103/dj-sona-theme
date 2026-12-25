@@ -839,28 +839,30 @@
 
     /* Settings modals, confirmation dialogs (e.g. Revert), & all Antigravity dialogs (.agy-dialog, [role="dialog"], [role="alertdialog"]) */
     html :is(.agy-dialog, [role="dialog"], [role="alertdialog"]):not(#sm-dj-sona-hud) {
-      background-color: rgba(var(--sm-glass-rgb, 11, 9, 20), 0.82) !important;
-      backdrop-filter: blur(26px) saturate(155%) !important;
-      -webkit-backdrop-filter: blur(26px) saturate(155%) !important;
+      background-color: rgba(var(--sm-glass-rgb, 11, 9, 20), 0.90) !important;
+      backdrop-filter: blur(28px) saturate(150%) !important;
+      -webkit-backdrop-filter: blur(28px) saturate(150%) !important;
       border: none !important;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 28px 64px -14px rgba(0, 0, 0, 0.76) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.13), inset 0 0 0 1px rgba(255, 255, 255, 0.09), 0 28px 64px -14px rgba(0, 0, 0, 0.80) !important;
     }
     html :is(.agy-dialog, [role="dialog"], [role="alertdialog"]):not(#sm-dj-sona-hud) :is(.bg-background, .bg-sidebar, aside) {
-      background-color: rgba(var(--sm-glass-rgb, 11, 9, 20), 0.32) !important;
+      background-color: rgba(var(--sm-glass-rgb, 11, 9, 20), 0.36) !important;
       border-color: rgba(255, 255, 255, 0.06) !important;
     }
     html :is(.agy-dialog, [role="dialog"], [role="alertdialog"]):not(#sm-dj-sona-hud) :is(.agy-card, .surface-opaque, .bg-card, [class*="bg-card/"]) {
-      background-color: rgba(var(--sm-glass-rgb, 11, 9, 20), 0.42) !important;
+      background-color: rgba(var(--sm-glass-rgb, 11, 9, 20), 0.48) !important;
       backdrop-filter: blur(10px) saturate(140%) !important;
       -webkit-backdrop-filter: blur(10px) saturate(140%) !important;
       border: none !important;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
     }
-    /* Subtle Gaussian backdrop blur behind open modal overlays */
+    /* Gaussian backdrop blur & dim scrim behind open modal dialogs (matches native .animate-backdropFadeIn) */
     html [data-backdrop],
-    html [data-base-ui-backdrop] {
-      backdrop-filter: blur(6px) !important;
-      -webkit-backdrop-filter: blur(6px) !important;
+    html [data-base-ui-backdrop],
+    html .animate-backdropFadeIn {
+      background-color: rgba(4, 6, 12, 0.48) !important;
+      backdrop-filter: blur(8px) !important;
+      -webkit-backdrop-filter: blur(8px) !important;
     }
 
     /* Dropdown menus, popovers, context menus, and model selector (using ::before so nested submenus like Thinking Effort ALSO get independent live Gaussian blur!) */
