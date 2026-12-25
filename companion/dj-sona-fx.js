@@ -926,26 +926,240 @@
       -webkit-backdrop-filter: none !important;
       background-color: rgba(var(--sm-glass-rgb, 11, 9, 20), 0.22) !important;
     }
+
+    /* ── Empty-State Stage Centering (Option 1: hero greeting + composer centered in spotlight focus, glides to bottom on first message) ── */
+    html [data-sm-empty-dock="1"] {
+      transform: translate3d(0, calc(-1 * var(--sm-empty-lift, 0px)), 0) !important;
+      transition: transform 540ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+      will-change: transform;
+    }
+    html [data-sm-empty-dock="0"] {
+      transform: translate3d(0, 0, 0) !important;
+      transition: transform 540ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+    html [data-sm-empty-greeting-shell="1"],
+    html [data-sm-empty-greeting="1"] {
+      background: transparent !important;
+      background-color: transparent !important;
+      background-image: none !important;
+      border: none !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    html [data-sm-empty-greeting-anchor="1"] {
+      transform: translate3d(0, var(--sm-greeting-shift, 0px), 0) !important;
+      transition: transform 540ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease !important;
+    }
+    html [data-sm-empty-greeting="1"] {
+      font-size: clamp(20px, 2.15vw, 27px) !important;
+      font-weight: 500 !important;
+      letter-spacing: 0.02em !important;
+      line-height: 1.38 !important;
+      text-shadow: 0 2px 18px rgba(var(--sm-glass-accent, 210, 120, 186), 0.24), 0 1px 4px rgba(0, 0, 0, 0.58) !important;
+    }
   `;
   document.head.appendChild(glassStyleEl);
 
   const applyComposerInline = () => {
     const cfg = FORMS[currentForm];
     const ui = cfg.ui;
+    const accentRgb = cfg.c1.join(',');
     document.querySelectorAll('.surface-composer-card').forEach((card) => {
       const focused = card.matches(':focus-within');
+      const inEmptyStage = !!card.closest('[data-sm-empty-dock="1"]');
+      const baseShadow = focused ? ui.compShadowFocus : ui.compShadow;
+      const stageRim = inEmptyStage
+        ? `inset 0 1px 0 rgba(255, 240, 220, ${focused ? '0.44' : '0.32'}), 0 -12px 30px -12px rgba(${accentRgb}, ${focused ? '0.30' : '0.20'}), ${baseShadow}`
+        : baseShadow;
       card.style.setProperty('border-radius', ui.compRadius, 'important');
       card.style.setProperty('background', focused ? ui.compSurfaceFocus : ui.compSurface, 'important');
       card.style.setProperty('border', `1px solid ${focused ? cfg.compBorderFocus : cfg.compBorder}`, 'important');
       card.style.setProperty('backdrop-filter', ui.compBlur, 'important');
       card.style.setProperty('-webkit-backdrop-filter', ui.compBlur, 'important');
-      card.style.setProperty('box-shadow', focused ? ui.compShadowFocus : ui.compShadow, 'important');
+      card.style.setProperty('box-shadow', stageRim, 'important');
       card.style.setProperty(
         'transition',
         'border-radius 520ms cubic-bezier(0.22, 1, 0.36, 1), background 640ms cubic-bezier(0.22, 1, 0.36, 1), border-color 560ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 560ms cubic-bezier(0.22, 1, 0.36, 1)',
         'important'
       );
     });
+  };
+
+  let lastEmptyStageActive = false;
+  const clearEmptyGreetingTags = () => {
+    document.querySelectorAll('[data-sm-empty-greeting]').forEach((el) => delete el.dataset.smEmptyGreeting);
+    document.querySelectorAll('[data-sm-empty-greeting-shell]').forEach((el) => delete el.dataset.smEmptyGreetingShell);
+    document.querySelectorAll('[data-sm-empty-greeting-anchor]').forEach((el) => {
+      delete el.dataset.smEmptyGreetingAnchor;
+      delete el.dataset.smGreetingShift;
+      el.style.removeProperty('--sm-greeting-shift');
+    });
+  };
+
+  const resetEmptyDockState = (animateDown = true) => {
+    document.querySelectorAll('[data-sm-empty-dock]').forEach((el) => {
+      if (animateDown && el.dataset.smEmptyDock === '1') {
+        el.dataset.smEmptyDock = '0';
+        el.dataset.smEmptyLift = '0';
+        el.style.setProperty('--sm-empty-lift', '0px');
+      } else if (!animateDown) {
+        delete el.dataset.smEmptyDock;
+        delete el.dataset.smEmptyLift;
+        el.style.removeProperty('--sm-empty-lift');
+      }
+    });
+    clearEmptyGreetingTags();
+    delete document.documentElement.dataset.smEmptyStage;
+    if (lastEmptyStageActive) {
+      lastEmptyStageActive = false;
+      applyComposerInline();
+    }
+  };
+
+  const findComposerDock = (pane, card, paneRect) => {
+    const viewport = pane.querySelector('[data-testid="autoscroll-viewport"]');
+    let best = card.closest('.surface-composer') || card.parentElement || card;
+    let cur = card.parentElement;
+    while (cur && cur !== pane) {
+      if (viewport && (cur === viewport || cur.contains(viewport))) break;
+      const r = cur.getBoundingClientRect();
+      if (r.height > 0 && r.height < paneRect.height * 0.48) {
+        best = cur;
+      } else {
+        break;
+      }
+      cur = cur.parentElement;
+    }
+    return best;
+  };
+
+  const findEmptyGreeting = (pane, dockEl, paneRect, naturalDockTop) => {
+    const paneCenterX = paneRect.left + paneRect.width * 0.5;
+    const candidates = [];
+    const nodes = pane.querySelectorAll('h1, h2, h3, p, div, span');
+    for (let i = 0; i < nodes.length; i++) {
+      const el = nodes[i];
+      if (dockEl.contains(el) || el.contains(dockEl)) continue;
+      if (el.id === CONV_BG_ID) continue;
+      if (el.closest('header, nav, button, a, input, textarea, [role="button"], [role="combobox"], [role="dialog"], [role="menu"], [role="listbox"], .agy-overlay')) continue;
+      const text = (el.textContent || '').trim();
+      if (text.length < 4 || text.length > 120) continue;
+      // Prefer innermost text-bearing element so we don't match full-page wrappers
+      const hasSameTextChild = Array.from(el.children).some((ch) => (ch.textContent || '').trim() === text);
+      if (hasSameTextChild) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < 60 || r.width > paneRect.width * 0.88) continue;
+      if (r.height < 16 || r.height > 110) continue;
+      if (r.top < paneRect.top + 48 || r.bottom > naturalDockTop + 24) continue;
+      const cxDist = Math.abs((r.left + r.width * 0.5) - paneCenterX);
+      if (cxDist > paneRect.width * 0.18) continue;
+      const fs = parseFloat(getComputedStyle(el).fontSize) || 14;
+      const tagBonus = /^H[1-3]$/.test(el.tagName) ? 10 : 0;
+      candidates.push({ el, text, score: fs + tagBonus - cxDist * 0.05 });
+    }
+    if (!candidates.length) return null;
+    candidates.sort((a, b) => b.score - a.score);
+    return candidates[0];
+  };
+
+  const syncEmptyStageLayout = () => {
+    const pane =
+      document.querySelector('[data-testid="conversation-view"]') ||
+      document.querySelector('[data-main-content-body]:not([data-has-browser-hole="true"])');
+    const card = pane && pane.querySelector('.surface-composer-card');
+    if (!pane || !card) {
+      resetEmptyDockState(false);
+      return;
+    }
+
+    const paneRect = pane.getBoundingClientRect();
+    if (paneRect.height < 420 || paneRect.width < 320) {
+      resetEmptyDockState(true);
+      return;
+    }
+
+    const dockEl = findComposerDock(pane, card, paneRect);
+    const hasMessages = !!pane.querySelector(
+      '[data-testid="user-message-bubble"], [data-testid="agent-response"], [data-testid="worked-for-collapsible"], [data-testid="tool-group-collapsible"], [data-testid="changed-files-card"], [data-testid="step-plan-item"]'
+    );
+    let hasOtherContent = false;
+    if (!hasMessages) {
+      const others = pane.querySelectorAll('table, [role="table"], [role="listitem"], .artifact-card, iframe');
+      for (let i = 0; i < others.length; i++) {
+        if (!dockEl.contains(others[i])) {
+          hasOtherContent = true;
+          break;
+        }
+      }
+    }
+
+    if (hasMessages || hasOtherContent) {
+      resetEmptyDockState(true);
+      return;
+    }
+
+    const prevLift = Number(dockEl.dataset.smEmptyLift || 0);
+    const dockRect = dockEl.getBoundingClientRect();
+    const naturalDockTop = dockRect.top + prevLift;
+    const targetDockTop = Math.max(paneRect.top + 140, paneRect.top + paneRect.height * 0.45);
+    const lift = Math.max(0, Math.min(Math.round(paneRect.height * 0.38), Math.round(naturalDockTop - targetDockTop)));
+
+    if (lift < 24) {
+      resetEmptyDockState(true);
+      return;
+    }
+
+    if (dockEl.dataset.smEmptyDock !== '1' || Math.abs(lift - prevLift) > 2) {
+      dockEl.dataset.smEmptyDock = '1';
+      dockEl.dataset.smEmptyLift = String(lift);
+      dockEl.style.setProperty('--sm-empty-lift', `${lift}px`);
+    }
+    document.documentElement.dataset.smEmptyStage = '1';
+
+    const visualDockTop = naturalDockTop - lift;
+    const greetingHit = findEmptyGreeting(pane, dockEl, paneRect, naturalDockTop);
+    if (greetingHit) {
+      const { el: gEl, text: gText } = greetingHit;
+      let anchorEl = gEl;
+      const shells = [];
+      let p = gEl.parentElement;
+      for (let depth = 0; depth < 2 && p && p !== pane && !p.contains(dockEl); depth++) {
+        if ((p.textContent || '').trim() !== gText) break;
+        const pr = p.getBoundingClientRect();
+        if (pr.height <= 120 && pr.width <= paneRect.width * 0.88) {
+          shells.push(p);
+          anchorEl = p;
+          p = p.parentElement;
+        } else {
+          break;
+        }
+      }
+
+      if (gEl.dataset.smEmptyGreeting !== '1') {
+        clearEmptyGreetingTags();
+        gEl.dataset.smEmptyGreeting = '1';
+        shells.forEach((s) => { s.dataset.smEmptyGreetingShell = '1'; });
+        anchorEl.dataset.smEmptyGreetingAnchor = '1';
+      }
+
+      const prevShift = Number(anchorEl.dataset.smGreetingShift || 0);
+      const aRect = anchorEl.getBoundingClientRect();
+      const naturalAnchorBottom = aRect.bottom - prevShift;
+      const desiredAnchorBottom = visualDockTop - 22;
+      const shift = Math.max(-180, Math.min(180, Math.round(desiredAnchorBottom - naturalAnchorBottom)));
+      if (Math.abs(shift - prevShift) > 2 || !anchorEl.dataset.smGreetingShift) {
+        anchorEl.dataset.smGreetingShift = String(shift);
+        anchorEl.style.setProperty('--sm-greeting-shift', `${shift}px`);
+      }
+    } else {
+      clearEmptyGreetingTags();
+    }
+
+    if (!lastEmptyStageActive) {
+      lastEmptyStageActive = true;
+      applyComposerInline();
+    }
   };
 
   // ── 5. Sona R-style rising energy wave (with trailing embers) + Particle Perimeter Marquee ──
@@ -2311,6 +2525,7 @@
     `;
     syncGlassState();
     resize();
+    syncEmptyStageLayout();
     applyComposerInline();
   };
 
@@ -3590,7 +3805,12 @@
     impulse(0.16, 0.7, false);
   };
 
-  const onInput = (e) => { if (isInputTarget(e.target)) triggerTyping(); };
+  const onInput = (e) => {
+    if (isInputTarget(e.target)) {
+      triggerTyping();
+      if (lastEmptyStageActive && !moRafId) moRafId = requestAnimationFrame(runCoalescedDomSync);
+    }
+  };
   const onKeyDown = (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (!isInputTarget(e.target)) return;
@@ -3630,6 +3850,7 @@
     if (destroyed) return;
     if (isPrismReadingActive() !== lastPrismGlass) syncGlassState();
     else syncPrismReadingCards();
+    syncEmptyStageLayout();
     const card = document.querySelector('.surface-composer-card');
     if (card && card.style.borderRadius !== FORMS[currentForm].ui.compRadius) applyComposerInline();
     applyModelPopupGlass();
@@ -3639,7 +3860,7 @@
   });
   mo.observe(document.documentElement, { childList: true, subtree: true });
 
-  const onResizeAll = () => { resize(); resizeFx(); };
+  const onResizeAll = () => { resize(); resizeFx(); syncEmptyStageLayout(); };
   window.addEventListener('resize', onResizeAll);
   document.addEventListener('input', onInput, { passive: true, capture: true });
   document.addEventListener('keydown', onKeyDown, { passive: true, capture: true });
@@ -3689,6 +3910,7 @@
       document.removeEventListener('pointerdown', onSendClick, { capture: true });
       document.removeEventListener('focusin', applyComposerInline, { capture: true });
       document.removeEventListener('focusout', onFocusOut, { capture: true });
+      resetEmptyDockState(false);
       document.querySelectorAll('.surface-composer-card').forEach((card) => {
         ['border-radius', 'background', 'border', 'backdrop-filter', '-webkit-backdrop-filter', 'box-shadow', 'transition'].forEach((k) => card.style.removeProperty(k));
       });
