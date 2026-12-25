@@ -839,28 +839,39 @@
 
     /* Settings modals, confirmation dialogs (e.g. Revert), & all Antigravity dialogs (.agy-dialog, [role="dialog"], [role="alertdialog"]) */
     html :is(.agy-dialog, [role="dialog"], [role="alertdialog"]):not(#sm-dj-sona-hud) {
-      background-color: rgba(var(--sm-glass-rgb, 11, 9, 20), 0.90) !important;
-      backdrop-filter: blur(28px) saturate(150%) !important;
-      -webkit-backdrop-filter: blur(28px) saturate(150%) !important;
+      background-color: rgba(var(--sm-glass-rgb, 11, 9, 20), 0.72) !important;
+      backdrop-filter: blur(22px) saturate(155%) !important;
+      -webkit-backdrop-filter: blur(22px) saturate(155%) !important;
       border: none !important;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.13), inset 0 0 0 1px rgba(255, 255, 255, 0.09), 0 28px 64px -14px rgba(0, 0, 0, 0.80) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.09), 0 28px 64px -14px rgba(0, 0, 0, 0.72) !important;
     }
     html :is(.agy-dialog, [role="dialog"], [role="alertdialog"]):not(#sm-dj-sona-hud) :is(.bg-background, .bg-sidebar, aside) {
-      background-color: rgba(var(--sm-glass-rgb, 11, 9, 20), 0.36) !important;
+      background-color: rgba(var(--sm-glass-rgb, 11, 9, 20), 0.34) !important;
       border-color: rgba(255, 255, 255, 0.06) !important;
     }
-    html :is(.agy-dialog, [role="dialog"], [role="alertdialog"]):not(#sm-dj-sona-hud) :is(.agy-card, .surface-opaque, .bg-card, [class*="bg-card/"]) {
-      background-color: rgba(var(--sm-glass-rgb, 11, 9, 20), 0.48) !important;
+    html :is(.agy-dialog, [role="dialog"], [role="alertdialog"]):not(#sm-dj-sona-hud) :is(.agy-card, .surface-opaque, .bg-card, [class*="bg-card/"]):not(input[type="checkbox"] + div) {
+      background-color: rgba(var(--sm-glass-rgb, 11, 9, 20), 0.44) !important;
       backdrop-filter: blur(10px) saturate(140%) !important;
       -webkit-backdrop-filter: blur(10px) saturate(140%) !important;
       border: none !important;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
     }
-    /* Gaussian backdrop blur & dim scrim behind open modal dialogs (matches native .animate-backdropFadeIn) */
+    /* Keep checkboxes (both native/ARIA and Antigravity's sr-only input + div visual box) crisp and clearly visible */
+    html :is([role="checkbox"], input[type="checkbox"]:not(.sr-only)):not([aria-checked="true"]):not([data-checked]):not(:checked),
+    html input[type="checkbox"]:not(:checked) + div {
+      border: 1.5px solid rgba(220, 232, 248, 0.46) !important;
+      background-color: rgba(255, 255, 255, 0.06) !important;
+    }
+    html :is([role="checkbox"], input[type="checkbox"]:not(.sr-only)):not([aria-checked="true"]):not([data-checked]):not(:checked):hover,
+    html label:hover input[type="checkbox"]:not(:checked) + div {
+      border-color: rgba(220, 232, 248, 0.72) !important;
+      background-color: rgba(255, 255, 255, 0.11) !important;
+    }
+    /* Pure Gaussian blur backdrop behind open modal dialogs (no dark scrim overlay) */
     html [data-backdrop],
     html [data-base-ui-backdrop],
     html .animate-backdropFadeIn {
-      background-color: rgba(4, 6, 12, 0.48) !important;
+      background-color: transparent !important;
       backdrop-filter: blur(8px) !important;
       -webkit-backdrop-filter: blur(8px) !important;
     }
