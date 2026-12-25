@@ -348,13 +348,5 @@
       <rect x="1150.8" y="128.7" width="1.9" height="180.3" rx="0.95" fill="url(#vHighlight)" opacity="0.242"/>
     </g>
 
-    <!-- Subtle DJ Sona Acoustic Turntable Rings & Waves -->
-    <ellipse class="ring" cx="800" cy="270" rx="260" ry="110"/>
-    <ellipse class="ringPulse" cx="800" cy="270" rx="340" ry="140"/>
-    <ellipse class="ringDash" cx="800" cy="270" rx="430" ry="175"/>
-
-    <line class="horizon" x1="140" y1="305" x2="1460" y2="305"/>
-    <path class="wave" d="M0,335 C240,268 480,398 800,322 C1120,246 1360,392 1600,335"/>
-    <path class="wave2" d="M0,362 C280,412 540,284 800,348 C1060,412 1320,284 1600,362"/>
   </g>
 </svg>
