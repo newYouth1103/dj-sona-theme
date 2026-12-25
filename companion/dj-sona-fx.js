@@ -56,6 +56,14 @@
         [64, 124, 255],
         [146, 140, 255]
       ],
+      // Rich 5-tone bottom 3D particle palette: cobalt -> electric cyan -> mint-aqua -> indigo accent -> ice crest
+      particleColors: [
+        [44, 118, 255],
+        [0, 214, 255],
+        [52, 242, 212],
+        [136, 146, 255],
+        [218, 248, 255]
+      ],
       // Crisp, agile electronic feel
       glassRgb: '8, 15, 28',
       stageHues: [222, 194, 184],
@@ -117,6 +125,14 @@
         [232, 152, 92],
         [216, 98, 102],
         [166, 86, 122]
+      ],
+      // Rich 5-tone bottom 3D particle palette: ruby crimson -> molten orange -> amber gold -> warm rose-magenta -> champagne crest
+      particleColors: [
+        [218, 64, 92],
+        [246, 128, 64],
+        [255, 194, 82],
+        [232, 96, 162],
+        [255, 240, 202]
       ],
       // Deep bassline settle with longer resonance
       glassRgb: '20, 14, 15',
@@ -180,6 +196,14 @@
         [222, 146, 212],
         [236, 182, 210]
       ],
+      // Rich 5-tone bottom 3D particle palette: twilight indigo -> lavender violet -> celestial aqua -> soft orchid rose -> moonlight pearl
+      particleColors: [
+        [118, 116, 248],
+        [178, 136, 252],
+        [104, 216, 244],
+        [238, 142, 218],
+        [242, 236, 255]
+      ],
       // Weightless, drifting ambient swell
       glassRgb: '14, 13, 24',
       stageHues: [236, 262, 282],
@@ -242,6 +266,14 @@
         [232, 112, 196],
         [242, 138, 174]
       ],
+      // Rich 5-tone bottom 3D particle palette: ultraviolet -> velvet magenta -> prism cyan -> coral-peach dispersion -> diamond white
+      particleColors: [
+        [136, 98, 252],
+        [238, 98, 198],
+        [72, 234, 248],
+        [255, 166, 132],
+        [244, 248, 255]
+      ],
       // Elastic rhythmic bounce with smooth musical sustain
       glassRgb: '11, 9, 20',
       stageHues: [256, 315, 204],
@@ -285,8 +317,8 @@
   const INTENSITY_PRESETS = {
     focus: {
       level: 1,
-      label: '极简专注',
-      shortLabel: 'FOCUS',
+      label: '低频',
+      shortLabel: 'LOW',
       bpm: 102,
       auraScale: 0.88,
       curtainAlpha: 0.0,
@@ -300,8 +332,8 @@
     },
     office: {
       level: 2,
-      label: '办公低调',
-      shortLabel: 'OFFICE',
+      label: '均衡',
+      shortLabel: 'BALANCED',
       bpm: 112,
       auraScale: 1.0,
       curtainAlpha: 0.54,
@@ -315,8 +347,8 @@
     },
     stage: {
       level: 3,
-      label: '舞台模式',
-      shortLabel: 'STAGE',
+      label: '满载',
+      shortLabel: 'FULL',
       bpm: 128,
       auraScale: 1.28,
       curtainAlpha: 0.92,
@@ -1977,7 +2009,7 @@
 
       <div style="display:flex;flex-direction:column;gap:7px;padding-top:6px;border-top:1px solid rgba(${c1},0.12);">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span style="font-size:10.5px;font-weight:600;letter-spacing:0.05em;font-family:${titleFont};color:rgba(230,240,255,0.82);">AMBIENT GEAR · 氛围档位</span>
+          <span style="font-size:10.5px;font-weight:600;letter-spacing:0.05em;font-family:${titleFont};color:rgba(230,240,255,0.82);">MIX GAIN · 律动增益</span>
           <span style="font-size:10px;color:rgb(${c1});font-weight:500;">${INTENSITY_PRESETS[currentIntensity].label}</span>
         </div>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;">
@@ -2150,7 +2182,7 @@
     if (intBtn) {
       const preset = INTENSITY_PRESETS[currentIntensity];
       const activeColor = FORMS[currentForm].dot;
-      intBtn.title = `氛围档位：${preset.label}（点击切换：极简专注 / 办公低调 / 舞台模式）`;
+      intBtn.title = `律动增益：${preset.label}（点击切换：低频 / 均衡 / 满载）`;
       intBtn.querySelectorAll('span[data-bar]').forEach((bar) => {
         const barLvl = Number(bar.dataset.bar);
         const lit = barLvl <= preset.level;
@@ -2182,6 +2214,7 @@
   let dispC2 = [...FORMS[currentForm].c2];
   let dispC3 = [...FORMS[currentForm].c3];
   let dispWave = FORMS[currentForm].waveColors.map((c) => [...c]);
+  let dispParticleColors = FORMS[currentForm].particleColors.map((c) => [...c]);
   let dispHue = FORMS[currentForm].baseHue;
   const lerpHue = (curr, target, k) => {
     let d = ((target - curr + 540) % 360) - 180;
@@ -2462,6 +2495,7 @@
   const pwRz = new Float32Array(PW_COUNT);
   const pwSize = new Float32Array(PW_COUNT);
   const pwPhase = new Float32Array(PW_COUNT);
+  const pwColorOff = new Float32Array(PW_COUNT);
   for (let r = 0; r < PW_ROWS; r++) {
     const rzBase = r / (PW_ROWS - 1);
     const stagger = (r % 2) * 0.42;
@@ -2472,35 +2506,39 @@
       pwRz[idx] = Math.max(0, Math.min(1, rzBase + (Math.random() - 0.5) * 0.032));
       pwSize[idx] = 0.72 + Math.random() * 0.58;
       pwPhase[idx] = Math.random() * Math.PI * 2;
+      pwColorOff[idx] = (Math.random() - 0.5) * 0.28;
     }
   }
 
   const PW_SPRITE_SZ = 24;
-  const pwSprites = [0, 1, 2].map(() => {
+  const pwSprites = [0, 1, 2, 3, 4].map(() => {
     const cv = document.createElement('canvas');
     cv.width = PW_SPRITE_SZ;
     cv.height = PW_SPRITE_SZ;
     return { cv, ctx: cv.getContext('2d'), rgb: [-99, -99, -99] };
   });
   const syncParticleSprite = (slot, rgb) => {
-    const dr = Math.abs(rgb[0] - slot.rgb[0]) + Math.abs(rgb[1] - slot.rgb[1]) + Math.abs(rgb[2] - slot.rgb[2]);
+    const r0 = Math.round(rgb[0]);
+    const g0 = Math.round(rgb[1]);
+    const b0 = Math.round(rgb[2]);
+    const dr = Math.abs(r0 - slot.rgb[0]) + Math.abs(g0 - slot.rgb[1]) + Math.abs(b0 - slot.rgb[2]);
     if (dr < 3) return;
-    slot.rgb[0] = rgb[0];
-    slot.rgb[1] = rgb[1];
-    slot.rgb[2] = rgb[2];
+    slot.rgb[0] = r0;
+    slot.rgb[1] = g0;
+    slot.rgb[2] = b0;
     const sctx = slot.ctx;
     const half = PW_SPRITE_SZ * 0.5;
     sctx.clearRect(0, 0, PW_SPRITE_SZ, PW_SPRITE_SZ);
     const core = [
-      Math.min(255, Math.round(rgb[0] + (255 - rgb[0]) * 0.58)),
-      Math.min(255, Math.round(rgb[1] + (255 - rgb[1]) * 0.58)),
-      Math.min(255, Math.round(rgb[2] + (255 - rgb[2]) * 0.58))
+      Math.min(255, Math.round(r0 + (255 - r0) * 0.56)),
+      Math.min(255, Math.round(g0 + (255 - g0) * 0.56)),
+      Math.min(255, Math.round(b0 + (255 - b0) * 0.56))
     ];
     const g = sctx.createRadialGradient(half, half, 0, half, half, half);
     g.addColorStop(0.00, `rgba(${core[0]},${core[1]},${core[2]},1)`);
     g.addColorStop(0.24, `rgba(${core[0]},${core[1]},${core[2]},0.86)`);
-    g.addColorStop(0.52, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.36)`);
-    g.addColorStop(1.00, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0)`);
+    g.addColorStop(0.52, `rgba(${r0},${g0},${b0},0.38)`);
+    g.addColorStop(1.00, `rgba(${r0},${g0},${b0},0)`);
     sctx.fillStyle = g;
     sctx.fillRect(0, 0, PW_SPRITE_SZ, PW_SPRITE_SZ);
   };
@@ -2513,7 +2551,7 @@
     drift: (Math.random() - 0.5) * 0.022,
     r: 2.4 + Math.random() * 2.8,
     phase: Math.random() * Math.PI * 2,
-    kind: idx % 3
+    kind: idx % 5
   }));
 
   // Clean-room standalone DJ Sona Bottom 3D Perspective Particle Wave Field (single RAF, zero extra canvas)
@@ -2533,9 +2571,18 @@
     }
     const wp = bottomWavePhase;
 
-    syncParticleSprite(pwSprites[0], colA);
-    syncParticleSprite(pwSprites[1], colB);
-    syncParticleSprite(pwSprites[2], colC);
+    // Sync 5-tone form-specific particle palette (preserving each form's identity while blending soft thinking iridescence)
+    const thinkTint = thinkBlend * 0.28;
+    const p0 = dispParticleColors[0];
+    const p1 = dispParticleColors[1];
+    const p2 = thinkTint > 0.01 ? lerpRgb(dispParticleColors[2], colA, thinkTint) : dispParticleColors[2];
+    const p3 = thinkTint > 0.01 ? lerpRgb(dispParticleColors[3], colB, thinkTint) : dispParticleColors[3];
+    const p4 = dispParticleColors[4];
+    syncParticleSprite(pwSprites[0], p0);
+    syncParticleSprite(pwSprites[1], p1);
+    syncParticleSprite(pwSprites[2], p2);
+    syncParticleSprite(pwSprites[3], p3);
+    syncParticleSprite(pwSprites[4], p4);
 
     ctx.save();
     // Clip horizontally to the conversation pane only (full height) so radial glows & particles NEVER hit a horizontal cut line!
@@ -2543,34 +2590,36 @@
     ctx.rect(paneL, 0, paneW, h);
     ctx.clip();
 
-    // 1. Subtle atmospheric horizon mist strictly beneath the particle wave (fills full gradient radius to 0 alpha)
+    // 1. Subtle multi-tone atmospheric horizon mist beneath the particle wave (fills full gradient radius to 0 alpha)
     ctx.globalCompositeOperation = 'screen';
     const mistGain = (0.46 + activity * 0.40) * gearGain;
     const sway1 = Math.sin(flowPhase * 0.40) * paneW * 0.08;
     const sway2 = Math.cos(flowPhase * 0.32 + 1.1) * paneW * 0.09;
+    const mistColA = [Math.round(p1[0]), Math.round(p1[1]), Math.round(p1[2])];
+    const mistColB = [Math.round(p3[0]), Math.round(p3[1]), Math.round(p3[2])];
     const radA = Math.min(340, Math.max(paneW * 0.32, 240));
-    const gxA = cx - paneW * 0.12 + sway1;
+    const gxA = cx - paneW * 0.14 + sway1;
     const gyA = h + 38;
     const gA = ctx.createRadialGradient(gxA, gyA, 0, gxA, gyA, radA);
-    gA.addColorStop(0.00, rgba(colA, Math.min(0.21, 0.110 * mistGain)));
-    gA.addColorStop(0.45, rgba(colA, Math.min(0.08, 0.042 * mistGain)));
-    gA.addColorStop(0.78, rgba(colA, Math.min(0.025, 0.012 * mistGain)));
-    gA.addColorStop(1.00, rgba(colA, 0));
+    gA.addColorStop(0.00, rgba(mistColA, Math.min(0.20, 0.105 * mistGain)));
+    gA.addColorStop(0.45, rgba(mistColA, Math.min(0.08, 0.040 * mistGain)));
+    gA.addColorStop(0.78, rgba(mistColA, Math.min(0.025, 0.012 * mistGain)));
+    gA.addColorStop(1.00, rgba(mistColA, 0));
     ctx.fillStyle = gA;
     ctx.fillRect(paneL, Math.max(0, gyA - radA - 4), paneW, radA + 8);
 
     const radB = Math.min(320, Math.max(paneW * 0.30, 220));
-    const gxB = cx + paneW * 0.13 + sway2;
+    const gxB = cx + paneW * 0.15 + sway2;
     const gyB = h + 42;
     const gB = ctx.createRadialGradient(gxB, gyB, 0, gxB, gyB, radB);
-    gB.addColorStop(0.00, rgba(colB, Math.min(0.19, 0.096 * mistGain)));
-    gB.addColorStop(0.48, rgba(colB, Math.min(0.07, 0.036 * mistGain)));
-    gB.addColorStop(0.80, rgba(colB, Math.min(0.02, 0.010 * mistGain)));
-    gB.addColorStop(1.00, rgba(colB, 0));
+    gB.addColorStop(0.00, rgba(mistColB, Math.min(0.18, 0.092 * mistGain)));
+    gB.addColorStop(0.48, rgba(mistColB, Math.min(0.07, 0.034 * mistGain)));
+    gB.addColorStop(0.80, rgba(mistColB, Math.min(0.02, 0.010 * mistGain)));
+    gB.addColorStop(1.00, rgba(mistColB, 0));
     ctx.fillStyle = gB;
     ctx.fillRect(paneL, Math.max(0, gyB - radB - 4), paneW, radB + 8);
 
-    // 2. 3D Perspective Luminous Particle Wave Ocean (16 depth rows × 46 columns)
+    // 2. 3D Perspective Luminous Particle Wave Ocean (16 depth rows × 46 columns, 5-tone woven flow)
     ctx.globalCompositeOperation = 'lighter';
     const baseAmp = (12 + activity * 19) * Math.min(1.22, 0.78 + auraScale * 0.28);
     const alphaGain = (0.68 + activity * 0.32) * gearGain;
@@ -2604,9 +2653,15 @@
       if (a < 0.015) continue;
 
       const rad = (2.2 + persp * 3.2) * pwSize[i] * (0.74 + crest * 0.48 + activity * 0.12);
-      const colSlot = crest > 0.70
-        ? pwSprites[2]
-        : (((u * 2.4 + rz * 1.2 + Math.sin(wp * 0.35) * 0.35) % 1 + 1) % 1 < 0.52 ? pwSprites[0] : pwSprites[1]);
+      // Organic 5-tone iridescent weave: peak crests glint in slot 4, wave body flows smoothly across slots 0..3
+      let colSlot;
+      if (crest > 0.78 && shimmer > 0.76) {
+        colSlot = pwSprites[4];
+      } else {
+        const band = u * 2.2 + rz * 1.35 + waveVal * 0.42 + Math.sin(u * 5.0 - wp * 0.40 + rz * 2.2) * 0.34 + pwColorOff[i];
+        const frac = ((band % 1) + 1) % 1;
+        colSlot = pwSprites[frac < 0.24 ? 0 : (frac < 0.54 ? 1 : (frac < 0.80 ? 2 : 3))];
+      }
 
       ctx.globalAlpha = a;
       ctx.drawImage(colSlot.cv, sx - rad, sy - rad, rad * 2, rad * 2);
@@ -2665,6 +2720,7 @@
     dispC2 = lerpRgbFloat(dispC2, cfg.c2, fadeK);
     dispC3 = lerpRgbFloat(dispC3, cfg.c3, fadeK);
     dispWave = dispWave.map((c, idx) => lerpRgbFloat(c, cfg.waveColors[idx], fadeK));
+    dispParticleColors = dispParticleColors.map((c, idx) => lerpRgbFloat(c, cfg.particleColors[idx], fadeK));
     dispHue = lerpHue(dispHue, cfg.baseHue, fadeK);
     for (let i = 0; i < 3; i++) {
       dispStageHues[i] = lerpHue(dispStageHues[i], cfg.stageHues[i], fadeK);
