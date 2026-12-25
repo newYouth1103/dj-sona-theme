@@ -11,16 +11,16 @@
     "sidebar": "#050911",
     "card": "#0D1524",
     "homeGlow": "#00D4FF24",
-    "border": "#1E3A5F78",
-    "cardBorder": "#25507D94",
+    "border": "#94B8D81A",
+    "cardBorder": "#94B8D822",
     "link": "#52C7FF",
     "success": "#38DFB0",
     "warning": "#F5C45E",
     "error": "#F26D7D",
     "sidebarStrong": "#03060C",
     "cardStrong": "#111C30",
-    "borderStrong": "#38BDF866",
-    "cardBorderStrong": "#38BDF880"
+    "borderStrong": "#94B8D826",
+    "cardBorderStrong": "#94B8D830"
   },
   "syntax": {
     "comment": "#6D8BA8",

@@ -34,8 +34,8 @@
       c3: [125, 211, 252],
       compBg: 'rgba(9, 16, 28, 0.74)',
       compBgFocus: 'rgba(10, 20, 36, 0.84)',
-      compBorder: 'rgba(56, 189, 248, 0.22)',
-      compBorderFocus: 'rgba(56, 189, 248, 0.46)',
+      compBorder: 'rgba(180, 215, 240, 0.14)',
+      compBorderFocus: 'rgba(125, 211, 252, 0.26)',
       compGlow: 'rgba(56, 189, 248, 0.14)',
       baseHue: 0,
       hueSwing: 10,
@@ -66,25 +66,26 @@
       ],
       // Crisp, agile electronic feel
       glassRgb: '8, 15, 28',
-      stageHues: [222, 194, 184],
-      stageRanges: [22, 20, 18],
-      beamHues: [218, 194],
-      moteHues: [194, 214, 182],
+      // Deep midnight sapphire anchor -> glacier cyan body -> pale platinum-aqua sheen
+      stageHues: [230, 198, 174],
+      stageRanges: [15, 17, 13],
+      beamHues: [228, 196],
+      moteHues: [198, 174, 224],
       ui: {
         tag: 'KINETIC // TELEMETRY',
         compRadius: '16px',
-        compSurface: 'linear-gradient(135deg, rgba(16, 30, 50, 0.80), rgba(8, 15, 27, 0.84) 55%, rgba(10, 22, 38, 0.82))',
-        compSurfaceFocus: 'linear-gradient(135deg, rgba(18, 36, 60, 0.88), rgba(10, 19, 34, 0.90) 55%, rgba(12, 26, 46, 0.88))',
-        compBlur: 'blur(20px) saturate(135%)',
+        compSurface: 'linear-gradient(135deg, rgba(14, 28, 48, 0.10), rgba(8, 15, 27, 0.14) 55%, rgba(10, 22, 38, 0.10))',
+        compSurfaceFocus: 'linear-gradient(135deg, rgba(18, 36, 60, 0.16), rgba(10, 19, 34, 0.22) 55%, rgba(12, 26, 46, 0.16))',
+        compBlur: 'blur(5px) saturate(140%)',
         compShadow: 'inset 0 1px 0 rgba(125, 211, 252, 0.24), 0 14px 36px -14px rgba(0, 0, 0, 0.58), 0 0 22px -10px rgba(56, 189, 248, 0.16)',
         compShadowFocus: 'inset 0 1px 0 rgba(125, 211, 252, 0.38), 0 16px 40px -12px rgba(0, 0, 0, 0.62), 0 0 30px -8px rgba(56, 189, 248, 0.24)',
         hudRadius: '14px',
         cardRadius: '10px',
         btnRadius: '8px',
         closeRadius: '7px',
-        hudBg: 'linear-gradient(155deg, rgba(11, 22, 38, 0.92), rgba(7, 13, 24, 0.90))',
-        hudCardBg: 'linear-gradient(145deg, rgba(56, 189, 248, 0.08), rgba(7, 13, 24, 0.28))',
-        hudShadow: 'inset 0 1px 0 rgba(125, 211, 252, 0.24), 0 24px 56px -12px rgba(0, 0, 0, 0.72), 0 0 32px -14px rgba(56, 189, 248, 0.18)',
+        hudBg: 'linear-gradient(155deg, rgba(16, 30, 52, 0.22), rgba(8, 15, 28, 0.16))',
+        hudCardBg: 'linear-gradient(145deg, rgba(56, 189, 248, 0.08), rgba(7, 13, 24, 0.14))',
+        hudShadow: 'inset 0 1px 0 rgba(185, 232, 255, 0.20), inset 0 0 0 1px rgba(255, 255, 255, 0.09), 0 24px 56px -12px rgba(0, 0, 0, 0.52)',
         ringStyle: 'precision',
         barHeight: '5px',
         barRadius: '2px',
@@ -105,8 +106,8 @@
       c3: [216, 178, 138],   // Gentle champagne sand
       compBg: 'rgba(18, 16, 16, 0.78)',
       compBgFocus: 'rgba(23, 20, 20, 0.88)',
-      compBorder: 'rgba(204, 152, 112, 0.22)',
-      compBorderFocus: 'rgba(204, 152, 112, 0.40)',
+      compBorder: 'rgba(220, 186, 158, 0.14)',
+      compBorderFocus: 'rgba(216, 178, 138, 0.26)',
       compGlow: 'rgba(204, 152, 112, 0.11)',
       baseHue: 165,
       hueSwing: 8,
@@ -143,18 +144,18 @@
       ui: {
         tag: 'CONCUSSIVE · ANALOG',
         compRadius: '18px',
-        compSurface: 'linear-gradient(180deg, rgba(28, 22, 21, 0.84), rgba(16, 13, 13, 0.88))',
-        compSurfaceFocus: 'linear-gradient(180deg, rgba(34, 26, 24, 0.90), rgba(20, 16, 16, 0.92))',
-        compBlur: 'blur(18px) saturate(120%)',
+        compSurface: 'linear-gradient(180deg, rgba(28, 22, 21, 0.11), rgba(16, 13, 13, 0.15))',
+        compSurfaceFocus: 'linear-gradient(180deg, rgba(34, 26, 24, 0.18), rgba(20, 16, 16, 0.22))',
+        compBlur: 'blur(5px) saturate(135%)',
         compShadow: 'inset 0 1px 0 rgba(236, 196, 154, 0.18), inset 0 -1px 0 rgba(204, 152, 112, 0.10), 0 18px 42px -12px rgba(0, 0, 0, 0.62)',
         compShadowFocus: 'inset 0 1px 0 rgba(236, 196, 154, 0.28), inset 0 -1px 0 rgba(204, 152, 112, 0.16), 0 20px 46px -12px rgba(0, 0, 0, 0.68), 0 0 24px -10px rgba(204, 152, 112, 0.16)',
         hudRadius: '18px',
         cardRadius: '12px',
         btnRadius: '9px',
         closeRadius: '8px',
-        hudBg: 'linear-gradient(180deg, rgba(28, 22, 21, 0.94), rgba(16, 13, 14, 0.92))',
-        hudCardBg: 'linear-gradient(180deg, rgba(204, 152, 112, 0.08), rgba(14, 11, 11, 0.30))',
-        hudShadow: 'inset 0 1px 0 rgba(236, 196, 154, 0.18), inset 0 -1px 0 rgba(204, 152, 112, 0.10), 0 24px 60px -12px rgba(0, 0, 0, 0.74)',
+        hudBg: 'linear-gradient(180deg, rgba(36, 26, 24, 0.24), rgba(18, 14, 15, 0.18))',
+        hudCardBg: 'linear-gradient(180deg, rgba(204, 152, 112, 0.08), rgba(14, 11, 11, 0.14))',
+        hudShadow: 'inset 0 1px 0 rgba(255, 222, 186, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.09), 0 24px 56px -12px rgba(0, 0, 0, 0.54)',
         ringStyle: 'analog',
         barHeight: '6px',
         barRadius: '4px',
@@ -175,8 +176,8 @@
       c3: [186, 178, 218],   // Soft silver lilac
       compBg: 'rgba(14, 14, 22, 0.78)',
       compBgFocus: 'rgba(18, 18, 28, 0.88)',
-      compBorder: 'rgba(158, 150, 206, 0.22)',
-      compBorderFocus: 'rgba(158, 150, 206, 0.40)',
+      compBorder: 'rgba(198, 192, 232, 0.14)',
+      compBorderFocus: 'rgba(186, 178, 224, 0.26)',
       compGlow: 'rgba(158, 150, 206, 0.11)',
       baseHue: 46,
       hueSwing: 8,
@@ -206,25 +207,26 @@
       ],
       // Weightless, drifting ambient swell
       glassRgb: '14, 13, 24',
-      stageHues: [236, 262, 282],
-      stageRanges: [22, 24, 20],
-      beamHues: [242, 268],
-      moteHues: [264, 224, 286],
+      // Deep twilight indigo anchor -> mist lavender body -> pale moonlight rose-pearl sheen
+      stageHues: [244, 268, 318],
+      stageRanges: [15, 17, 14],
+      beamHues: [248, 276],
+      moteHues: [270, 318, 222],
       ui: {
         tag: 'ETHEREAL · AMBIENT',
         compRadius: '28px',
-        compSurface: 'linear-gradient(155deg, rgba(24, 22, 38, 0.66), rgba(14, 14, 24, 0.74))',
-        compSurfaceFocus: 'linear-gradient(155deg, rgba(28, 26, 46, 0.78), rgba(17, 17, 29, 0.84))',
-        compBlur: 'blur(26px) saturate(145%)',
+        compSurface: 'linear-gradient(155deg, rgba(24, 22, 38, 0.10), rgba(14, 14, 24, 0.14))',
+        compSurfaceFocus: 'linear-gradient(155deg, rgba(28, 26, 46, 0.17), rgba(17, 17, 29, 0.22))',
+        compBlur: 'blur(6px) saturate(142%)',
         compShadow: 'inset 0 1px 0 rgba(226, 220, 255, 0.15), 0 20px 46px -14px rgba(6, 5, 16, 0.52), 0 0 26px -10px rgba(158, 150, 206, 0.14)',
         compShadowFocus: 'inset 0 1px 0 rgba(226, 220, 255, 0.24), 0 22px 50px -12px rgba(6, 5, 16, 0.58), 0 0 34px -8px rgba(158, 150, 206, 0.22)',
         hudRadius: '26px',
         cardRadius: '18px',
         btnRadius: '999px',
         closeRadius: '999px',
-        hudBg: 'linear-gradient(155deg, rgba(22, 21, 36, 0.84), rgba(13, 13, 24, 0.82))',
+        hudBg: 'linear-gradient(155deg, rgba(28, 26, 46, 0.22), rgba(15, 14, 28, 0.16))',
         hudCardBg: 'linear-gradient(155deg, rgba(186, 178, 218, 0.08), rgba(134, 154, 198, 0.03))',
-        hudShadow: 'inset 0 1px 0 rgba(226, 220, 255, 0.16), 0 26px 64px -14px rgba(5, 5, 16, 0.64), 0 0 38px -14px rgba(158, 150, 206, 0.18)',
+        hudShadow: 'inset 0 1px 0 rgba(232, 226, 255, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.09), 0 24px 58px -14px rgba(5, 5, 16, 0.52)',
         ringStyle: 'halo',
         barHeight: '4px',
         barRadius: '999px',
@@ -245,8 +247,8 @@
       c3: [124, 212, 232],   // Soft frost cyan accent
       compBg: 'rgba(13, 10, 22, 0.78)',
       compBgFocus: 'rgba(18, 13, 30, 0.88)',
-      compBorder: 'rgba(210, 120, 186, 0.24)',
-      compBorderFocus: 'rgba(210, 120, 186, 0.44)',
+      compBorder: 'rgba(222, 176, 212, 0.14)',
+      compBorderFocus: 'rgba(210, 120, 186, 0.28)',
       compGlow: 'rgba(210, 120, 186, 0.13)',
       baseHue: 108,
       hueSwing: 12,
@@ -276,25 +278,26 @@
       ],
       // Elastic rhythmic bounce with smooth musical sustain
       glassRgb: '11, 9, 20',
-      stageHues: [256, 315, 204],
-      stageRanges: [30, 30, 42],
-      beamHues: [274, 322],
-      moteHues: [195, 318, 265],
+      // Deep velvet plum-violet anchor -> dusty velvet rose body -> pale frost-ice cyan sheen (tight ranges avoid muddy drift)
+      stageHues: [264, 322, 196],
+      stageRanges: [16, 18, 14],
+      beamHues: [268, 322],
+      moteHues: [196, 322, 266],
       ui: {
         tag: 'PRISM · VELVET',
         compRadius: '22px',
-        compSurface: 'linear-gradient(135deg, rgba(24, 15, 36, 0.78), rgba(13, 10, 22, 0.80) 54%, rgba(12, 20, 32, 0.78))',
-        compSurfaceFocus: 'linear-gradient(135deg, rgba(30, 18, 44, 0.86), rgba(16, 12, 28, 0.88) 54%, rgba(15, 25, 40, 0.86))',
-        compBlur: 'blur(24px) saturate(148%)',
+        compSurface: 'linear-gradient(135deg, rgba(24, 15, 36, 0.10), rgba(13, 10, 22, 0.14) 54%, rgba(12, 20, 32, 0.10))',
+        compSurfaceFocus: 'linear-gradient(135deg, rgba(30, 18, 44, 0.17), rgba(16, 12, 28, 0.22) 54%, rgba(15, 25, 40, 0.17))',
+        compBlur: 'blur(5px) saturate(145%)',
         compShadow: 'inset 0 1px 0 rgba(235, 175, 224, 0.18), inset 0 -1px 0 rgba(124, 212, 232, 0.11), 0 16px 42px -14px rgba(0, 0, 0, 0.56), 0 0 26px -10px rgba(210, 120, 186, 0.14)',
         compShadowFocus: 'inset 0 1px 0 rgba(235, 175, 224, 0.28), inset 0 -1px 0 rgba(124, 212, 232, 0.18), 0 18px 46px -12px rgba(0, 0, 0, 0.62), 0 0 34px -8px rgba(210, 120, 186, 0.22)',
         hudRadius: '22px',
         cardRadius: '15px',
         btnRadius: '11px',
         closeRadius: '999px',
-        hudBg: 'linear-gradient(145deg, rgba(24, 15, 36, 0.90), rgba(13, 10, 22, 0.89) 55%, rgba(12, 20, 32, 0.88))',
-        hudCardBg: 'linear-gradient(135deg, rgba(210, 120, 186, 0.09), rgba(122, 108, 214, 0.05) 55%, rgba(124, 212, 232, 0.07))',
-        hudShadow: 'inset 0 1px 0 rgba(235, 175, 224, 0.20), inset 0 -1px 0 rgba(124, 212, 232, 0.11), 0 24px 60px -12px rgba(0, 0, 0, 0.70), 0 0 36px -12px rgba(210, 120, 186, 0.16)',
+        hudBg: 'linear-gradient(145deg, rgba(30, 18, 44, 0.22), rgba(14, 11, 24, 0.17) 55%, rgba(14, 24, 38, 0.17))',
+        hudCardBg: 'linear-gradient(135deg, rgba(210, 120, 186, 0.08), rgba(122, 108, 214, 0.04) 55%, rgba(124, 212, 232, 0.06))',
+        hudShadow: 'inset 0 1px 0 rgba(242, 196, 234, 0.20), inset 0 0 0 1px rgba(255, 255, 255, 0.09), 0 24px 56px -12px rgba(0, 0, 0, 0.52)',
         ringStyle: 'prism',
         barHeight: '5px',
         barRadius: '999px',
@@ -565,10 +568,17 @@
 
   const syncConvCanvas = () => {
     const conv = document.querySelector('[data-testid="conversation-view"]');
-    if (conv) {
-      if (convCanvas.parentElement !== conv) conv.appendChild(convCanvas);
-      const nw = Math.max(1, conv.clientWidth);
-      const nh = Math.max(1, conv.clientHeight);
+    const mainBody = !conv ? document.querySelector('[data-main-content-body]:not([data-has-browser-hole="true"])') : null;
+    const host = conv || mainBody;
+    if (host) {
+      const targetZ = conv ? '-5' : '0';
+      if (convCanvas.style.zIndex !== targetZ) convCanvas.style.zIndex = targetZ;
+      if (convCanvas.parentElement !== host) {
+        if (conv) host.appendChild(convCanvas);
+        else host.insertBefore(convCanvas, host.firstChild);
+      }
+      const nw = Math.max(1, host.clientWidth);
+      const nh = Math.max(1, host.clientHeight);
       if (nw !== cw || nh !== ch || convCanvas.width !== Math.floor(nw * dpr) || convCanvas.height !== Math.floor(nh * dpr)) {
         cw = nw;
         ch = nh;
@@ -576,7 +586,7 @@
         convCanvas.height = Math.max(1, Math.floor(ch * dpr));
         convCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
-      return conv;
+      return host;
     }
     if (convCanvas.parentElement) convCanvas.remove();
     return null;
@@ -626,6 +636,16 @@
   const glassStyleEl = document.createElement('style');
   glassStyleEl.id = GLASS_STYLE_ID;
   glassStyleEl.textContent = `
+    /* Soften heavy Antigravity strong-contrast theme borders (#38BDF866 etc.) globally to whisper-fine neutral glass hairlines */
+    html,
+    html body,
+    html body[data-agy-theme] {
+      --border: rgba(218, 228, 242, 0.10) !important;
+      --color-border: rgba(218, 228, 242, 0.10) !important;
+      --card-edge: rgba(218, 228, 242, 0.08) !important;
+      --glass-border: rgba(218, 228, 242, 0.11) !important;
+    }
+
     /* Remove native scroll-viewport backdrop-root barriers so backdrop-filter can blur curtains & wallpaper behind cards */
     html [data-testid="conversation-view"] [data-testid="autoscroll-viewport"] {
       -webkit-mask-image: none !important;
@@ -759,6 +779,139 @@
     }
     html [data-testid="conversation-view"] .md-table-el code {
       background-color: rgba(var(--sm-glass-accent, 210, 120, 186), 0.11) !important;
+    }
+
+    /* ── Full-App Adaptation: Settings, Plugins, Customizations, Automations, Home, Dialogs & Popovers ── */
+    /* Keep non-chat page content strictly above convCanvas (z-index: 0) and let DJ Sona curtains & particles glow behind frosted cards */
+    html [data-main-content-body]:not(:has([data-testid="conversation-view"])):not([data-has-browser-hole="true"]) {
+      isolation: isolate !important;
+    }
+    html [data-main-content-body]:not(:has([data-testid="conversation-view"])):not([data-has-browser-hole="true"]) > :not(#sm-dj-sona-conv-bg) {
+      position: relative;
+      z-index: 1;
+    }
+    html [data-main-content-body]:not(:has([data-testid="conversation-view"])) :is(.bg-background, .agy-home, main) {
+      background-color: transparent !important;
+    }
+    /* Non-chat page cards (Plugins, Marketplace, Automations, Settings sections, Home cards) */
+    html [data-main-content-body]:not(:has([data-testid="conversation-view"])) :is(.agy-card, .agy-callout, .artifact-card, .surface-opaque, .surface-glass, .bg-card, [class*="bg-card/"]),
+    html [data-side-panel-body]:not([data-has-browser-hole="true"]) :is(.agy-card, .agy-callout, .artifact-card, .surface-opaque) {
+      background-color: rgba(var(--sm-glass-rgb, 11, 9, 20), 0.34) !important;
+      backdrop-filter: blur(14px) saturate(148%) !important;
+      -webkit-backdrop-filter: blur(14px) saturate(148%) !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 10px 28px -14px rgba(0, 0, 0, 0.45) !important;
+      transition: background-color 280ms ease, border-color 280ms ease, box-shadow 280ms ease !important;
+    }
+    html [data-main-content-body]:not(:has([data-testid="conversation-view"])) :is(a, button, [role="button"]):is(.agy-card, .surface-opaque, .bg-card, [class*="bg-card/"]):hover,
+    html [data-main-content-body]:not(:has([data-testid="conversation-view"])) :is(.agy-card, .bg-card):hover {
+      background-color: rgba(var(--sm-glass-rgb, 11, 9, 20), 0.44) !important;
+      border-color: rgba(255, 255, 255, 0.16) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 12px 32px -12px rgba(0, 0, 0, 0.52) !important;
+    }
+    /* Sticky headers, tab rails, and standalone comboboxes (never style bare <input>/<textarea> inside pill search bars or composers!) */
+    html [data-main-content-body]:not(:has([data-testid="conversation-view"])) :is(header, [role="tablist"]) {
+      background-color: rgba(var(--sm-glass-rgb, 11, 9, 20), 0.36) !important;
+      backdrop-filter: blur(14px) saturate(150%) !important;
+      -webkit-backdrop-filter: blur(14px) saturate(150%) !important;
+      border-color: rgba(255, 255, 255, 0.07) !important;
+    }
+    html .surface-composer-card :is(input, textarea, [contenteditable]) {
+      background: transparent !important;
+      background-color: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    html :is(.agy-dialog, [role="dialog"]) [role="combobox"],
+    html [data-main-content-body]:not(:has([data-testid="conversation-view"])) [role="combobox"] {
+      background-color: rgba(var(--sm-glass-rgb, 11, 9, 20), 0.36) !important;
+      border-color: rgba(255, 255, 255, 0.10) !important;
+      transition: background-color 220ms ease, border-color 220ms ease !important;
+    }
+
+    /* Neutral deep charcoal sidebar base (#0b0b0e) matching the exact dragged state, letting bgCanvas cast only its whisper-soft ambient tint */
+    html [data-testid="sidebar-split"] .bg-sidebar {
+      background-color: rgb(11, 11, 14) !important;
+      background-image: none !important;
+    }
+
+    /* Settings modals, confirmation dialogs (e.g. Revert), & all Antigravity dialogs (.agy-dialog, [role="dialog"], [role="alertdialog"]) */
+    html :is(.agy-dialog, [role="dialog"], [role="alertdialog"]):not(#sm-dj-sona-hud) {
+      background-color: rgba(var(--sm-glass-rgb, 11, 9, 20), 0.82) !important;
+      backdrop-filter: blur(26px) saturate(155%) !important;
+      -webkit-backdrop-filter: blur(26px) saturate(155%) !important;
+      border: none !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 28px 64px -14px rgba(0, 0, 0, 0.76) !important;
+    }
+    html :is(.agy-dialog, [role="dialog"], [role="alertdialog"]):not(#sm-dj-sona-hud) :is(.bg-background, .bg-sidebar, aside) {
+      background-color: rgba(var(--sm-glass-rgb, 11, 9, 20), 0.32) !important;
+      border-color: rgba(255, 255, 255, 0.06) !important;
+    }
+    html :is(.agy-dialog, [role="dialog"], [role="alertdialog"]):not(#sm-dj-sona-hud) :is(.agy-card, .surface-opaque, .bg-card, [class*="bg-card/"]) {
+      background-color: rgba(var(--sm-glass-rgb, 11, 9, 20), 0.42) !important;
+      backdrop-filter: blur(10px) saturate(140%) !important;
+      -webkit-backdrop-filter: blur(10px) saturate(140%) !important;
+      border: none !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+    }
+    /* Subtle Gaussian backdrop blur behind open modal overlays */
+    html [data-backdrop],
+    html [data-base-ui-backdrop] {
+      backdrop-filter: blur(6px) !important;
+      -webkit-backdrop-filter: blur(6px) !important;
+    }
+
+    /* Dropdown menus, popovers, context menus, and model selector (using ::before so nested submenus like Thinking Effort ALSO get independent live Gaussian blur!) */
+    html :is(.agy-overlay, [role="menu"], [role="listbox"]):not(#sm-dj-sona-hud) {
+      position: relative !important;
+      z-index: 0;
+      background-color: transparent !important;
+      background-image: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: none !important;
+      border-radius: 16px !important;
+      box-shadow: none !important;
+    }
+    html :is(.agy-overlay, [role="menu"], [role="listbox"]):not(#sm-dj-sona-hud)::before {
+      content: "" !important;
+      position: absolute !important;
+      inset: 0 !important;
+      z-index: -1 !important;
+      border-radius: inherit !important;
+      pointer-events: none !important;
+      background-color: rgba(var(--sm-glass-rgb, 11, 9, 20), 0.18) !important;
+      backdrop-filter: blur(14px) saturate(160%) !important;
+      -webkit-backdrop-filter: blur(14px) saturate(160%) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.09), 0 22px 52px -12px rgba(0, 0, 0, 0.56) !important;
+    }
+    /* Secondary nested submenus (e.g. Model Selector -> Thinking Effort): ensure crisp semi-transparent frosted glass */
+    html :is(.agy-overlay, [role="menu"]) :is(.agy-overlay, [role="menu"])::before {
+      background-color: rgba(var(--sm-glass-rgb, 11, 9, 20), 0.34) !important;
+      backdrop-filter: blur(16px) saturate(165%) !important;
+      -webkit-backdrop-filter: blur(16px) saturate(165%) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.10), 0 18px 44px -10px rgba(0, 0, 0, 0.62) !important;
+    }
+    html :is(.agy-fastpick.surface-glass, .quick-input-widget.surface-glass) {
+      background-color: rgba(var(--sm-glass-rgb, 11, 9, 20), 0.22) !important;
+      backdrop-filter: blur(16px) saturate(165%) !important;
+      -webkit-backdrop-filter: blur(16px) saturate(165%) !important;
+      border: none !important;
+      border-radius: 16px !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.09), 0 22px 52px -12px rgba(0, 0, 0, 0.56) !important;
+    }
+    html .agy-overlay .agy-overlay-item:hover,
+    html [role="menu"] [role="menuitem"]:hover,
+    html [role="listbox"] [role="option"]:hover {
+      background-color: rgba(var(--sm-glass-accent, 56, 189, 248), 0.12) !important;
+    }
+    /* Prevent double-blur stacking inside nested cards */
+    html [data-main-content-body]:not(:has([data-testid="conversation-view"])) :is(.agy-card, .bg-card) :is(.agy-card, .bg-card, .surface-opaque) {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      background-color: rgba(var(--sm-glass-rgb, 11, 9, 20), 0.22) !important;
     }
   `;
   document.head.appendChild(glassStyleEl);
@@ -1149,33 +1302,52 @@
     return 1 - Math.pow(1 - c, 2.25);
   };
 
-  // Horizontal unfurl from the composer card width [boxL, boxR] out to the full message pane
+  // Jellyfish-inspired horizontal bell breathing, tuned distinctly per DJ Sona form:
+  // starts flush at composer width, contracts cleanly on upward jet thrust, then flares gracefully
   const getWaveSpan = (wave, e) => {
-    const { rect } = wave;
-    const unfurl = 1 - Math.pow(1 - Math.min(1, e / 0.44), 2.2);
-    const left = wave.boxL + (rect.left - wave.boxL) * unfurl;
-    const right = wave.boxR + ((rect.left + rect.width) - wave.boxR) * unfurl;
-    return { left, width: Math.max(40, right - left) };
+    const { rect, formKey } = wave;
+    const unfurl = 1 - Math.pow(1 - Math.min(1, e / 0.48), 2.15);
+    const squeezeAmp = formKey === 'concussive' ? 0.135 : (formKey === 'kinetic' ? 0.12 : (formKey === 'prism' ? 0.105 : 0.088));
+    const squeezeFreq = formKey === 'kinetic' ? 1.65 : (formKey === 'ethereal' ? 1.25 : 1.45);
+    const bellBreath = 1 - squeezeAmp * Math.sin(Math.min(1, e * squeezeFreq) * Math.PI) * (1 - 0.35 * e);
+    const baseL = wave.boxL + (rect.left - wave.boxL) * unfurl;
+    const baseR = wave.boxR + ((rect.left + rect.width) - wave.boxR) * unfurl;
+    const mid = (baseL + baseR) * 0.5;
+    const halfW = Math.max(20, (baseR - baseL) * 0.5 * bellBreath);
+    return { left: mid - halfW, width: halfW * 2 };
   };
 
-  // Organic tensioned DJ Sona arch curve (in pane-local Y coordinates)
-  // Starts flush along the composer top rim at e = 0, then blooms into an arch as it lifts off
+  // Medusa bell-dome curve (in pane-local Y coordinates), differentiated per form:
+  // Flush along the composer rim at e = 0, then blooms into a fluid jellyfish bell with form-tailored swimming cadence
   const evalWaveArchLocalY = (u, e, wave, nowSec) => {
-    const { rect } = wave;
+    const { rect, formKey } = wave;
     const yStart = wave.localOriginY;
-    const yEnd = -36;
-    const yCenter = yStart + (yEnd - yStart) * e;
+    const yEnd = -42;
+    const surgeAmp = formKey === 'concussive' ? 0.036 : (formKey === 'kinetic' ? 0.032 : 0.024);
+    const surge = surgeAmp * Math.sin(Math.min(1, e * 2.15) * Math.PI);
+    const yCenter = yStart + (yEnd - yStart) * Math.min(1.06, e + surge);
     const wScale = rect.width < 460 ? 0.72 : 1.0;
-    const archBloom = Math.min(1, e * 4.5) * (1 - 0.42 * e);
-    const d = Math.min(1.25, Math.abs(u - wave.peakU) * 1.9);
-    const dome = (wave.archDepth * archBloom) * Math.pow(d, 1.78) + (u - 0.5) * wave.tilt * archBloom;
+
+    // Rhythmic bell contraction / flare pulse during the swim cycle
+    const pulseRate = formKey === 'ethereal' ? 1.75 : (formKey === 'kinetic' ? 2.35 : 2.05);
+    const pulse = 0.86 + 0.24 * Math.sin(e * Math.PI * pulseRate + wave.seed * 0.25);
+    const archBloom = Math.min(1, e * 4.2) * (1 - 0.38 * e) * pulse;
+    const rel = (u - wave.peakU) * 1.95;
+    const dist = Math.min(1.28, Math.abs(rel));
+    // Form-specific bell crown curvature: Kinetic sleek aero dome, Concussive heavy lush dome, Ethereal airy bell, Prism crisp facet dome
+    const domeExp = formKey === 'kinetic' ? 1.72 : (formKey === 'concussive' ? 1.42 : (formKey === 'ethereal' ? 1.52 : 1.62));
+    const bellDome = Math.pow(dist, domeExp) * 0.80 + Math.pow(dist, 3.0) * 0.20;
+    const skirtAmp = formKey === 'ethereal' ? 4.4 : (formKey === 'prism' ? 3.2 : (formKey === 'concussive' ? 2.4 : 1.8));
+    const skirtFlare = Math.sin(u * Math.PI * 5.0 + nowSec * wave.vibSpeed * 0.55 + wave.seed) * skirtAmp * Math.pow(dist, 1.3);
+    const dome = (wave.archDepth * archBloom) * bellDome + (u - 0.5) * wave.tilt * archBloom;
+
     const sinF = Math.sin(u * Math.PI);
-    const vibBloom = 0.16 + 0.84 * Math.min(1, e * 4.8);
+    const vibBloom = 0.18 + 0.82 * Math.min(1, e * 4.6);
     const harmonic = (
       Math.sin(u * Math.PI * wave.chordHarm + wave.seed + nowSec * wave.vibSpeed) * wave.vibAmp +
-      Math.cos(u * Math.PI * (wave.chordHarm * 1.7) - wave.seed + nowSec * wave.vibSpeed * 0.8) * (wave.vibAmp * 0.42)
+      Math.cos(u * Math.PI * (wave.chordHarm * 1.65) - wave.seed + nowSec * wave.vibSpeed * 0.85) * (wave.vibAmp * 0.42)
     ) * sinF * vibBloom;
-    return yCenter + (dome + harmonic) * wScale;
+    return yCenter + (dome + harmonic + skirtFlare * vibBloom) * wScale;
   };
 
   // Combined arched spatial displacement map (seamless multi-wave stacking)
@@ -1315,15 +1487,23 @@
 
     const moteN = Math.max(0, Math.min(20, Math.round(SEND_WAVE_CONFIG.moteCount)));
     const motes = Array.from({ length: moteN }, (_, idx) => ({
-      u: 0.12 + Math.random() * 0.76,
-      lag: 0.03 + Math.random() * 0.14,
-      offsetY: 8 + Math.random() * 34,
-      driftX: (Math.random() - 0.5) * 26,
-      r: 0.85 + Math.random() * 1.15,
+      u: 0.14 + Math.random() * 0.72,
+      lag: 0.02 + Math.random() * 0.14,
+      offsetY: 16 + Math.random() * 78,
+      driftX: (Math.random() - 0.5) * 28,
+      r: 1.0 + Math.random() * 1.4,
       phase: Math.random() * Math.PI * 2,
       lifeScale: 0.62 + Math.random() * 0.36,
       colKind: idx % 3
     }));
+
+    // Form-specific trailing veil ribbons (3 tapered 3D-twisting organza ribbons for Ethereal,
+    // plus subtle curtain variance for Prism)
+    const silkVeils = [
+      { u: 0.34 + (Math.random() - 0.5) * 0.05, len: 138 + Math.random() * 26, baseW: 24, amp: 20, freq: 1.45, twist: 1.7, speed: 3.1, phase: Math.random() * Math.PI * 2, colKind: 1 },
+      { u: 0.50 + (Math.random() - 0.5) * 0.04, len: 172 + Math.random() * 32, baseW: 30, amp: 24, freq: 1.30, twist: 1.5, speed: 2.7, phase: Math.random() * Math.PI * 2, colKind: 0 },
+      { u: 0.66 + (Math.random() - 0.5) * 0.05, len: 132 + Math.random() * 26, baseW: 22, amp: 19, freq: 1.55, twist: 1.8, speed: 3.3, phase: Math.random() * Math.PI * 2, colKind: 2 }
+    ];
 
     if (sendWaves.length >= SEND_WAVE_CONFIG.maxConcurrent) {
       sendWaves[0].elapsed = Math.max(sendWaves[0].elapsed, sendWaves[0].dur * 0.78);
@@ -1344,17 +1524,18 @@
       localOriginY,
       dir,
       seed: Math.random() * Math.PI * 2,
-      archDepth: (formKey === 'concussive' ? 34 : 44) + Math.random() * 16,
-      tilt: dir * (6 + Math.random() * 16),
+      archDepth: (formKey === 'kinetic' ? 44 : (formKey === 'concussive' ? 54 : (formKey === 'ethereal' ? 62 : 52))) + Math.random() * 14,
+      tilt: dir * (5 + Math.random() * 12),
       chordHarm: formKey === 'kinetic'
-        ? (4 + Math.floor(Math.random() * 3))
-        : (formKey === 'concussive' ? (2 + Math.random() * 1.5) : (3 + Math.random() * 2)),
-      vibAmp: formKey === 'concussive' ? 4.4 : (formKey === 'ethereal' ? 5.0 : 2.9),
-      vibSpeed: formKey === 'kinetic' ? 5.6 : (formKey === 'ethereal' ? 2.6 : 4.0),
+        ? (4 + Math.floor(Math.random() * 2))
+        : (formKey === 'concussive' ? (2 + Math.random() * 1.2) : (3 + Math.random() * 1.6)),
+      vibAmp: formKey === 'concussive' ? 4.2 : (formKey === 'ethereal' ? 4.8 : 2.9),
+      vibSpeed: formKey === 'kinetic' ? 5.2 : (formKey === 'ethereal' ? 2.6 : 3.9),
       width: SEND_WAVE_CONFIG.waveWidth * (formKey === 'concussive' ? 1.15 : 1.0),
       refract: SEND_WAVE_CONFIG.refractionScale * genre.refractMul,
       eqBars,
       motes,
+      silkVeils,
       elapsed: 0,
       dur,
       bodyLag: SEND_WAVE_CONFIG.bodyPhaseLagMs / 1000,
@@ -1473,58 +1654,353 @@
         }
       }
 
-      // ── Layer 3: Trailing Acoustic Reverb Mist + Sparse Sparks ──
+      // ── Layer 3: Theme-Bespoke Volumetric Optical Trail (4 distinct high-craft signatures) ──
       if (wakeEnv > 0.012) {
         const { pts: ptsWake, spanL: wakeL, spanW: wakeW } = buildPts(eWake);
-        const wakeDepth = wave.width * 1.45;
+        const wakeDepth = wave.width * 1.65;
         const midY = ptsWake[steps >> 1][1];
+        const bellStretch = 0.58 + 0.56 * Math.sin(Math.min(1, pWake * 1.25) * Math.PI * 0.68);
 
-        fxCtx.save();
-        fxCtx.globalCompositeOperation = isLight ? 'multiply' : 'screen';
-        fxCtx.beginPath();
-        for (let k = 0; k <= steps; k++) {
-          if (k === 0) fxCtx.moveTo(ptsWake[k][0], ptsWake[k][1]);
-          else fxCtx.lineTo(ptsWake[k][0], ptsWake[k][1]);
-        }
-        for (let k = steps; k >= 0; k--) {
-          const u = k / steps;
-          fxCtx.lineTo(ptsWake[k][0], ptsWake[k][1] + wakeDepth * (0.4 + 0.6 * Math.sin(u * Math.PI)));
-        }
-        fxCtx.closePath();
-        const wg = fxCtx.createLinearGradient(0, midY - 4, 0, midY + wakeDepth);
-        const wa = (isLight ? 0.10 : 0.14) * wakeEnv;
-        wg.addColorStop(0, rgba(pal.primary, wa));
-        wg.addColorStop(0.55, rgba(pal.secondary, wa * 0.42));
-        wg.addColorStop(1, rgba(pal.secondary, 0));
-        fxCtx.fillStyle = wg;
-        fxCtx.fill();
-        fxCtx.restore();
+        // Helper: render a crisp luminous diamond micro-spark (◆) matching DJ Sona's crystal aesthetic
+        const drawDiamondGlint = (gx, gy, rx, ry, col, alpha) => {
+          const halo = fxCtx.createRadialGradient(gx, gy, 0, gx, gy, Math.max(rx, ry) * 2.1);
+          halo.addColorStop(0, rgba(col, alpha * 0.55));
+          halo.addColorStop(1, rgba(col, 0));
+          fxCtx.fillStyle = halo;
+          fxCtx.beginPath();
+          fxCtx.arc(gx, gy, Math.max(rx, ry) * 2.1, 0, Math.PI * 2);
+          fxCtx.fill();
 
-        // Sparse floating music sparks
-        if (wave.motes.length) {
+          fxCtx.beginPath();
+          fxCtx.moveTo(gx, gy - ry);
+          fxCtx.lineTo(gx + rx, gy);
+          fxCtx.lineTo(gx, gy + ry);
+          fxCtx.lineTo(gx - rx, gy);
+          fxCtx.closePath();
+          fxCtx.fillStyle = rgba(isLight ? col : pal.core, Math.min(0.95, alpha * 1.15));
+          fxCtx.fill();
+        };
+
+        // Helper: render a true closed double-edged variable-width translucent organza silk veil (never a raw line)
+        const drawTaperedSilkVeil = (anchorX, anchorY, len, baseW, amp, freq, twist, speed, phase, colMain, colEdge, alphaPeak, pinchX) => {
+          const segs = 22;
+          const leftEdge = [];
+          const rightEdge = [];
+          for (let s = 0; s <= segs; s++) {
+            const f = s / segs;
+            const sway = Math.sin(f * Math.PI * freq - nowSec * speed + phase) * amp * Math.pow(f, 1.12);
+            const subSway = Math.cos(f * Math.PI * (freq * 1.8) - nowSec * (speed * 0.7) + wave.seed) * (amp * 0.24) * f;
+            const cx = anchorX + pinchX * f * f + sway + subSway;
+            const cy = anchorY + len * f;
+            // Ribbon twists smoothly in 3D perspective and tapers cleanly to a gossamer point
+            const twistFactor = 0.32 + 0.68 * Math.abs(Math.cos(f * Math.PI * twist - nowSec * (speed * 0.55) + phase));
+            const taper = Math.pow(1 - f, 1.18) * (0.35 + 0.65 * Math.sin(Math.min(1, f * 3.8) * Math.PI * 0.5));
+            const hw = baseW * 0.5 * taper * twistFactor;
+            leftEdge.push([cx - hw, cy]);
+            rightEdge.push([cx + hw, cy]);
+          }
           fxCtx.save();
+          fxCtx.globalCompositeOperation = isLight ? 'multiply' : 'screen';
+          fxCtx.beginPath();
+          fxCtx.moveTo(leftEdge[0][0], leftEdge[0][1]);
+          for (let s = 1; s <= segs; s++) fxCtx.lineTo(leftEdge[s][0], leftEdge[s][1]);
+          for (let s = segs; s >= 0; s--) fxCtx.lineTo(rightEdge[s][0], rightEdge[s][1]);
+          fxCtx.closePath();
+
+          const vg = fxCtx.createLinearGradient(anchorX, anchorY, anchorX + pinchX, anchorY + len);
+          vg.addColorStop(0.00, rgba(colMain, alphaPeak * 0.92));
+          vg.addColorStop(0.32, rgba(colMain, alphaPeak * 0.64));
+          vg.addColorStop(0.72, rgba(colEdge, alphaPeak * 0.24));
+          vg.addColorStop(1.00, rgba(colEdge, 0));
+          fxCtx.fillStyle = vg;
+          fxCtx.fill();
+
+          // Whisper-fine single specular caustic hem along one outer fold of the silk
           fxCtx.globalCompositeOperation = isLight ? 'source-over' : 'lighter';
-          const sparkCols = [pal.accent, pal.primary, pal.counter];
-          for (let m = 0; m < wave.motes.length; m++) {
-            const mt = wave.motes[m];
-            const pm = Math.max(0, Math.min(1, (pWake - mt.lag) / Math.max(0.25, mt.lifeScale)));
-            if (pm <= 0 || pm >= 1) continue;
-            const mx = wakeL + mt.u * wakeW + mt.driftX * pm;
-            const my = pT + evalWaveArchLocalY(mt.u, eWake, wave, nowSec) + mt.offsetY * (0.35 + pm * 0.9);
-            const twinkle = 0.45 + 0.55 * Math.sin(nowSec * 10 + mt.phase);
-            const ma = Math.sin(pm * Math.PI) * Math.pow(1 - pm, 1.25) * twinkle * (isLight ? 0.42 : 0.68) * opMul;
-            if (ma < 0.015) continue;
-            const col = sparkCols[mt.colKind];
-            const mg = fxCtx.createRadialGradient(mx, my, 0, mx, my, mt.r * 2.5);
-            mg.addColorStop(0, rgba(isLight ? col : pal.core, ma));
-            mg.addColorStop(0.5, rgba(col, ma * 0.55));
-            mg.addColorStop(1, rgba(col, 0));
-            fxCtx.fillStyle = mg;
+          fxCtx.beginPath();
+          for (let s = 0; s <= segs; s++) {
+            if (s === 0) fxCtx.moveTo(leftEdge[s][0], leftEdge[s][1]);
+            else fxCtx.lineTo(leftEdge[s][0], leftEdge[s][1]);
+          }
+          const eg = fxCtx.createLinearGradient(anchorX, anchorY, anchorX + pinchX, anchorY + len);
+          eg.addColorStop(0.00, rgba(isLight ? colMain : pal.core, alphaPeak * 1.1));
+          eg.addColorStop(0.45, rgba(colEdge, alphaPeak * 0.48));
+          eg.addColorStop(1.00, rgba(colEdge, 0));
+          fxCtx.strokeStyle = eg;
+          fxCtx.lineWidth = 0.72;
+          fxCtx.stroke();
+          fxCtx.restore();
+        };
+
+        if (wave.formKey === 'kinetic') {
+          // ── KINETIC: Aerodynamic Hydro-Jet Slipstream Cone + Precision Diamond Glints (◆) ──
+          fxCtx.save();
+          fxCtx.globalCompositeOperation = isLight ? 'multiply' : 'screen';
+          const slipDepth = wakeDepth * 1.28 * bellStretch;
+          fxCtx.beginPath();
+          for (let k = 0; k <= steps; k++) {
+            if (k === 0) fxCtx.moveTo(ptsWake[k][0], ptsWake[k][1]);
+            else fxCtx.lineTo(ptsWake[k][0], ptsWake[k][1]);
+          }
+          for (let k = steps; k >= 0; k--) {
+            const u = k / steps;
+            // Converges inward into a crisp aerodynamic wake cone behind the jet bell
+            const env = Math.pow(Math.sin(u * Math.PI), 1.35);
+            const insetX = (u - 0.5) * -wakeW * 0.14 * env;
+            fxCtx.lineTo(ptsWake[k][0] + insetX, ptsWake[k][1] + slipDepth * env);
+          }
+          fxCtx.closePath();
+          const sg = fxCtx.createLinearGradient(0, midY - 4, 0, midY + slipDepth);
+          const sa = (isLight ? 0.11 : 0.16) * wakeEnv;
+          sg.addColorStop(0.00, rgba(pal.accent, sa));
+          sg.addColorStop(0.38, rgba(pal.primary, sa * 0.58));
+          sg.addColorStop(0.78, rgba(pal.secondary, sa * 0.18));
+          sg.addColorStop(1.00, rgba(pal.counter, 0));
+          fxCtx.fillStyle = sg;
+          fxCtx.fill();
+
+          // Two swept aerodynamic slipstream contours hugging the wake flanks (no vertical spaghetti)
+          fxCtx.globalCompositeOperation = isLight ? 'source-over' : 'lighter';
+          for (let layer = 0; layer < 2; layer++) {
+            const lagF = layer === 0 ? 0.34 : 0.64;
             fxCtx.beginPath();
-            fxCtx.arc(mx, my, mt.r * 2.5, 0, Math.PI * 2);
-            fxCtx.fill();
+            for (let k = 4; k <= steps - 4; k++) {
+              const u = k / steps;
+              const env = Math.pow(Math.sin(u * Math.PI), 1.45);
+              const inset = (u - 0.5) * -wakeW * (0.06 + layer * 0.05) * env;
+              const x = ptsWake[k][0] + inset;
+              const y = ptsWake[k][1] + slipDepth * lagF * env;
+              if (k === 4) fxCtx.moveTo(x, y);
+              else fxCtx.lineTo(x, y);
+            }
+            fxCtx.strokeStyle = makeGenreHorizGrad(wakeL, wakeW, pal, (layer === 0 ? 0.30 : 0.16) * wakeEnv, layer === 0 ? wave.dir : -wave.dir);
+            fxCtx.lineWidth = layer === 0 ? 0.95 : 0.70;
+            fxCtx.stroke();
           }
           fxCtx.restore();
+
+          // Crisp elongated diamond jet glints trailing in the slipstream
+          if (wave.motes.length) {
+            fxCtx.save();
+            fxCtx.globalCompositeOperation = isLight ? 'source-over' : 'lighter';
+            const sparkCols = [pal.accent, pal.primary, pal.counter];
+            for (let m = 0; m < wave.motes.length; m++) {
+              const mt = wave.motes[m];
+              const pm = Math.max(0, Math.min(1, (pWake - mt.lag) / Math.max(0.25, mt.lifeScale)));
+              if (pm <= 0 || pm >= 1) continue;
+              const inward = (mt.u - 0.5) * -42 * pm;
+              const mx = wakeL + mt.u * wakeW + inward + mt.driftX * 0.4 * pm;
+              const my = pT + evalWaveArchLocalY(mt.u, eWake, wave, nowSec) + mt.offsetY * (0.42 + pm * 1.15);
+              const twinkle = 0.52 + 0.48 * Math.sin(nowSec * 12 + mt.phase);
+              const ma = Math.sin(pm * Math.PI) * Math.pow(1 - pm, 1.15) * twinkle * (isLight ? 0.48 : 0.78) * opMul;
+              if (ma < 0.02) continue;
+              const rx = mt.r * 1.45;
+              const ry = mt.r * 2.55;
+              drawDiamondGlint(mx, my, rx, ry, sparkCols[mt.colKind], ma);
+            }
+            fxCtx.restore();
+          }
+
+        } else if (wave.formKey === 'concussive') {
+          // ── CONCUSSIVE: Dual Sub-Bass Propulsion Vortex Echo Arcs + Warm Molten Embers ──
+          fxCtx.save();
+          const echoSpecs = [
+            { lag: 0.048, alpha: 0.22, bandH: wave.width * 0.72, edgeA: 0.34, colA: pal.primary, colB: pal.secondary },
+            { lag: 0.105, alpha: 0.13, bandH: wave.width * 0.96, edgeA: 0.18, colA: pal.secondary, colB: pal.counter }
+          ];
+          for (let ei = 0; ei < echoSpecs.length; ei++) {
+            const es = echoSpecs[ei];
+            const pEcho = Math.max(0, Math.min(1, (wave.elapsed - wave.wakeLag - es.lag) / wave.dur));
+            if (pEcho <= 0.005 || pEcho >= 0.995) continue;
+            const eEcho = easeWaveLaunch(pEcho);
+            const echoEnv = Math.sin(Math.min(1, pEcho * 10) * Math.PI * 0.5) * Math.pow(1 - pEcho, 1.55) * opMul;
+            if (echoEnv < 0.015) continue;
+
+            const { pts: ptsEcho, spanL: echoL, spanW: echoW } = buildPts(eEcho);
+            const eMidY = ptsEcho[steps >> 1][1];
+            // Soft volumetric echo pressure ribbon
+            fxCtx.globalCompositeOperation = isLight ? 'multiply' : 'screen';
+            fxCtx.beginPath();
+            for (let k = 0; k <= steps; k++) {
+              const u = k / steps;
+              const t = 0.35 + 0.65 * Math.sin(u * Math.PI);
+              const yTop = ptsEcho[k][1] - es.bandH * 0.22 * t;
+              if (k === 0) fxCtx.moveTo(ptsEcho[k][0], yTop);
+              else fxCtx.lineTo(ptsEcho[k][0], yTop);
+            }
+            for (let k = steps; k >= 0; k--) {
+              const u = k / steps;
+              const t = 0.35 + 0.65 * Math.sin(u * Math.PI);
+              fxCtx.lineTo(ptsEcho[k][0], ptsEcho[k][1] + es.bandH * 0.92 * t);
+            }
+            fxCtx.closePath();
+            const eg = fxCtx.createLinearGradient(0, eMidY - es.bandH * 0.22, 0, eMidY + es.bandH * 0.95);
+            const ea = es.alpha * (isLight ? 0.72 : 1.0) * echoEnv;
+            eg.addColorStop(0.00, rgba(pal.accent, 0));
+            eg.addColorStop(0.28, rgba(es.colA, ea));
+            eg.addColorStop(0.68, rgba(es.colB, ea * 0.45));
+            eg.addColorStop(1.00, rgba(es.colB, 0));
+            fxCtx.fillStyle = eg;
+            fxCtx.fill();
+
+            // Subtle luminous acoustic rim on the echo vortex
+            fxCtx.globalCompositeOperation = isLight ? 'source-over' : 'lighter';
+            fxCtx.beginPath();
+            for (let k = 0; k <= steps; k++) {
+              if (k === 0) fxCtx.moveTo(ptsEcho[k][0], ptsEcho[k][1]);
+              else fxCtx.lineTo(ptsEcho[k][0], ptsEcho[k][1]);
+            }
+            fxCtx.strokeStyle = makeGenreHorizGrad(echoL, echoW, pal, es.edgeA * echoEnv, ei === 0 ? 1 : -1);
+            fxCtx.lineWidth = ei === 0 ? 1.15 : 0.80;
+            fxCtx.stroke();
+          }
+          fxCtx.restore();
+
+          // Sparse slow-breathing warm molten embers
+          if (wave.motes.length) {
+            fxCtx.save();
+            fxCtx.globalCompositeOperation = isLight ? 'source-over' : 'lighter';
+            const sparkCols = [pal.accent, pal.primary, pal.secondary];
+            const limit = Math.min(wave.motes.length, 8);
+            for (let m = 0; m < limit; m++) {
+              const mt = wave.motes[m];
+              const pm = Math.max(0, Math.min(1, (pWake - mt.lag) / Math.max(0.28, mt.lifeScale)));
+              if (pm <= 0 || pm >= 1) continue;
+              const mx = wakeL + mt.u * wakeW + mt.driftX * 0.7 * pm;
+              const my = pT + evalWaveArchLocalY(mt.u, eWake, wave, nowSec) + mt.offsetY * (0.55 + pm * 0.95);
+              const breathe = 0.55 + 0.45 * Math.sin(nowSec * 6.5 + mt.phase);
+              const ma = Math.sin(pm * Math.PI) * Math.pow(1 - pm, 1.2) * breathe * (isLight ? 0.42 : 0.66) * opMul;
+              if (ma < 0.02) continue;
+              const col = sparkCols[mt.colKind];
+              const rad = mt.r * 3.0;
+              const mg = fxCtx.createRadialGradient(mx, my, 0, mx, my, rad);
+              mg.addColorStop(0.0, rgba(pal.core, ma));
+              mg.addColorStop(0.4, rgba(col, ma * 0.58));
+              mg.addColorStop(1.0, rgba(col, 0));
+              fxCtx.fillStyle = mg;
+              fxCtx.beginPath();
+              fxCtx.arc(mx, my, rad, 0, Math.PI * 2);
+              fxCtx.fill();
+            }
+            fxCtx.restore();
+          }
+
+        } else if (wave.formKey === 'ethereal') {
+          // ── ETHEREAL: Celestial Moon-Jelly Organza Silk Veil + 3 Volumetric Twisting Silk Ribbons ──
+          fxCtx.save();
+          fxCtx.globalCompositeOperation = isLight ? 'multiply' : 'screen';
+          fxCtx.beginPath();
+          for (let k = 0; k <= steps; k++) {
+            if (k === 0) fxCtx.moveTo(ptsWake[k][0], ptsWake[k][1]);
+            else fxCtx.lineTo(ptsWake[k][0], ptsWake[k][1]);
+          }
+          for (let k = steps; k >= 0; k--) {
+            const u = k / steps;
+            const silkHem = 0.45 + 0.55 * Math.sin(u * Math.PI) + 0.12 * Math.sin(u * Math.PI * 5.0 + nowSec * 3.4 + wave.seed);
+            fxCtx.lineTo(ptsWake[k][0], ptsWake[k][1] + wakeDepth * 0.92 * silkHem);
+          }
+          fxCtx.closePath();
+          const wg = fxCtx.createLinearGradient(0, midY - 4, 0, midY + wakeDepth);
+          const wa = (isLight ? 0.09 : 0.13) * wakeEnv;
+          wg.addColorStop(0.00, rgba(pal.accent, wa));
+          wg.addColorStop(0.45, rgba(pal.primary, wa * 0.55));
+          wg.addColorStop(1.00, rgba(pal.secondary, 0));
+          fxCtx.fillStyle = wg;
+          fxCtx.fill();
+          fxCtx.restore();
+
+          // 3 broad, gossamer 3D-twisting tapered silk ribbons (true translucent veils, zero thin spaghetti lines)
+          const silkCols = [pal.primary, pal.accent, pal.counter];
+          const edgeCols = [pal.accent, pal.counter, pal.secondary];
+          for (let si = 0; si < wave.silkVeils.length; si++) {
+            const sv = wave.silkVeils[si];
+            const ax = wakeL + sv.u * wakeW;
+            const ay = pT + evalWaveArchLocalY(sv.u, eWake, wave, nowSec) + 2;
+            const curLen = sv.len * bellStretch * (0.68 + 0.32 * Math.min(1, pWake * 2.0));
+            const pinchX = (sv.u - 0.5) * -36 * (1 - pWake * 0.35);
+            const alphaPeak = (si === 1 ? 0.22 : 0.16) * (isLight ? 0.78 : 1.0) * wakeEnv;
+            if (alphaPeak > 0.012 && curLen > 12) {
+              drawTaperedSilkVeil(
+                ax, ay, curLen, sv.baseW, sv.amp, sv.freq, sv.twist, sv.speed, sv.phase,
+                silkCols[sv.colKind], edgeCols[sv.colKind], alphaPeak, pinchX
+              );
+            }
+          }
+
+          // Whisper-soft moonlight mist pearls floating among the silk veils
+          if (wave.motes.length) {
+            fxCtx.save();
+            fxCtx.globalCompositeOperation = isLight ? 'source-over' : 'lighter';
+            const sparkCols = [pal.accent, pal.primary, pal.counter];
+            for (let m = 0; m < wave.motes.length; m++) {
+              const mt = wave.motes[m];
+              const pm = Math.max(0, Math.min(1, (pWake - mt.lag) / Math.max(0.28, mt.lifeScale)));
+              if (pm <= 0 || pm >= 1) continue;
+              const mx = wakeL + mt.u * wakeW + Math.sin(nowSec * 3.4 + mt.phase) * 12 * pm;
+              const my = pT + evalWaveArchLocalY(mt.u, eWake, wave, nowSec) + mt.offsetY * (0.5 + pm * 1.15);
+              const twinkle = 0.48 + 0.52 * Math.sin(nowSec * 7.5 + mt.phase);
+              const ma = Math.sin(pm * Math.PI) * Math.pow(1 - pm, 1.25) * twinkle * (isLight ? 0.36 : 0.62) * opMul;
+              if (ma < 0.018) continue;
+              const col = sparkCols[mt.colKind];
+              const rad = mt.r * 2.8;
+              const mg = fxCtx.createRadialGradient(mx, my, 0, mx, my, rad);
+              mg.addColorStop(0.0, rgba(pal.core, ma));
+              mg.addColorStop(0.45, rgba(col, ma * 0.48));
+              mg.addColorStop(1.0, rgba(col, 0));
+              fxCtx.fillStyle = mg;
+              fxCtx.beginPath();
+              fxCtx.arc(mx, my, rad, 0, Math.PI * 2);
+              fxCtx.fill();
+            }
+            fxCtx.restore();
+          }
+
+        } else {
+          // ── PRISM: Soft Optical Caustic Dispersion Curtain + Crystalline Prism Star-Glints ──
+          fxCtx.save();
+          fxCtx.globalCompositeOperation = isLight ? 'multiply' : 'screen';
+          const colCount = 30;
+          const colW = Math.max(6, (wakeW / colCount) * 1.35);
+          const prismCols = [pal.accent, pal.primary, pal.secondary, pal.counter];
+          for (let ci = 1; ci < colCount; ci++) {
+            const u = ci / colCount;
+            const envX = Math.pow(Math.sin(u * Math.PI), 1.15);
+            if (envX < 0.06) continue;
+            const rx = wakeL + u * wakeW;
+            const ry = pT + evalWaveArchLocalY(u, eWake, wave, nowSec);
+            const fold = 0.55 + 0.45 * Math.sin(u * Math.PI * 4.2 + nowSec * 3.8 + wave.seed);
+            const dropH = (44 + wakeDepth * 1.15 * envX * fold) * bellStretch;
+            const col = prismCols[ci % prismCols.length];
+            const ca = (isLight ? 0.075 : 0.115) * wakeEnv * envX * (0.65 + 0.35 * fold);
+            if (ca < 0.008) continue;
+            const cg = fxCtx.createLinearGradient(0, ry - 2, 0, ry + dropH);
+            cg.addColorStop(0.00, rgba(col, ca));
+            cg.addColorStop(0.38, rgba(col, ca * 0.58));
+            cg.addColorStop(0.78, rgba(pal.secondary, ca * 0.16));
+            cg.addColorStop(1.00, rgba(pal.counter, 0));
+            fxCtx.fillStyle = cg;
+            fxCtx.fillRect(rx - colW * 0.5, ry, colW, dropH);
+          }
+          fxCtx.restore();
+
+          // Sparse crystalline prism diamond glints shimmering inside the caustic curtain
+          if (wave.motes.length) {
+            fxCtx.save();
+            fxCtx.globalCompositeOperation = isLight ? 'source-over' : 'lighter';
+            const sparkCols = [pal.accent, pal.primary, pal.counter];
+            for (let m = 0; m < wave.motes.length; m++) {
+              const mt = wave.motes[m];
+              const pm = Math.max(0, Math.min(1, (pWake - mt.lag) / Math.max(0.25, mt.lifeScale)));
+              if (pm <= 0 || pm >= 1) continue;
+              const mx = wakeL + mt.u * wakeW + mt.driftX * 0.5 * pm;
+              const my = pT + evalWaveArchLocalY(mt.u, eWake, wave, nowSec) + mt.offsetY * (0.45 + pm * 1.1);
+              const twinkle = 0.45 + 0.55 * Math.sin(nowSec * 11 + mt.phase);
+              const ma = Math.sin(pm * Math.PI) * Math.pow(1 - pm, 1.18) * twinkle * (isLight ? 0.46 : 0.76) * opMul;
+              if (ma < 0.02) continue;
+              drawDiamondGlint(mx, my, mt.r * 1.55, mt.r * 2.75, sparkCols[mt.colKind], ma);
+            }
+            fxCtx.restore();
+          }
         }
       }
 
@@ -1760,6 +2236,12 @@
       #${DOCK_ID}[data-running="true"] button[data-active="true"] > span {
         animation: smDjBeat ${cfg.beatSec} ease-in-out infinite;
       }
+      html .surface-composer {
+        background: transparent !important;
+        background-color: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
       html .surface-composer-card {
         border-radius: ${cfg.ui.compRadius} !important;
         background: ${cfg.ui.compSurface} !important;
@@ -1776,32 +2258,42 @@
       html .surface-composer-card [data-testid="stop-button"] {
         border-radius: 999px !important;
       }
-      /* Ensure model selector popup stays solid, crisp, well-spaced DJ Sona frosted glass */
+      /* Keep inner model-selector-panel transparent so the single outer .agy-overlay provides true Gaussian blur with zero double-box nesting */
       html [data-testid="model-selector-panel"] {
-        background: ${cfg.compBgFocus} !important;
-        background-color: rgba(11, 16, 28, 0.95) !important;
-        backdrop-filter: blur(26px) saturate(145%) !important;
-        -webkit-backdrop-filter: blur(26px) saturate(145%) !important;
-        border: 1px solid ${cfg.compBorder} !important;
-        border-radius: 18px !important;
-        padding: 10px 10px 12px !important;
+        background: transparent !important;
+        background-color: transparent !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        border: none !important;
+        outline: none !important;
+        box-shadow: none !important;
+        padding: 4px !important;
         box-sizing: border-box !important;
-        box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 24px 56px -12px rgba(0,0,0,0.72) !important;
       }
-      html [data-testid="model-selector-panel"] > [role="separator"] {
-        margin: 8px 4px !important;
-        background: rgba(${cfg.c1.join(',')}, 0.14) !important;
+      html [data-testid="model-selector-panel"] :is(.border, .border-t, .border-b, [class*="border-"]):not(.agy-overlay):not([role="menu"]) {
+        border-color: transparent !important;
+        box-shadow: none !important;
+      }
+      html [data-testid="model-selector-panel"] > [role="separator"],
+      html [data-testid="model-selector-panel"] [role="separator"] {
+        margin: 6px 6px !important;
+        height: 1px !important;
+        background: rgba(255, 255, 255, 0.07) !important;
       }
       html [data-testid="model-selector-panel"] :is(.agy-overlay-item, [role="menuitem"]) {
         padding: 7px 11px !important;
         margin: 2px 0 !important;
+        border: none !important;
         border-radius: 11px !important;
         min-height: 34px !important;
         gap: 8px !important;
-        transition: background 180ms ease, border-color 180ms ease !important;
+        background-color: transparent !important;
+        transition: background 180ms ease !important;
       }
-      html [data-testid="model-selector-panel"] :is(.agy-overlay-item, [role="menuitem"]):hover {
-        background: rgba(${cfg.c1.join(',')}, 0.11) !important;
+      html [data-testid="model-selector-panel"] :is(.agy-overlay-item, [role="menuitem"]):hover,
+      html [data-testid="model-selector-panel"] :is(.agy-overlay-item, [role="menuitem"])[data-highlighted],
+      html [data-testid="model-selector-panel"] :is(.agy-overlay-item, [role="menuitem"])[aria-selected="true"] {
+        background: rgba(${cfg.c1.join(',')}, 0.16) !important;
       }
     `;
     syncGlassState();
@@ -1827,8 +2319,8 @@
     boxSizing: 'border-box',
     fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", system-ui, sans-serif',
     color: '#eef4ff',
-    backdropFilter: 'blur(28px) saturate(155%)',
-    WebkitBackdropFilter: 'blur(28px) saturate(155%)',
+    backdropFilter: 'blur(14px) saturate(160%)',
+    WebkitBackdropFilter: 'blur(14px) saturate(160%)',
     transition: 'border-radius 520ms cubic-bezier(0.22,1,0.36,1), background 680ms cubic-bezier(0.22,1,0.36,1), border-color 560ms cubic-bezier(0.22,1,0.36,1), box-shadow 560ms cubic-bezier(0.22,1,0.36,1), opacity 220ms ease, transform 220ms ease',
     opacity: '0',
     transform: 'translateY(8px)'
@@ -1897,7 +2389,7 @@
 
     hud.style.borderRadius = ui.hudRadius;
     hud.style.background = ui.hudBg;
-    hud.style.border = `1px solid ${cfg.compBorder}`;
+    hud.style.border = 'none';
     hud.style.boxShadow = ui.hudShadow;
 
     // Form-tailored SVG ring accents (restrained, tactile per theme)
@@ -1953,11 +2445,11 @@
             <div style="font-size:10px;color:rgba(218,230,248,0.62);">${m.model}</div>
           </div>
         </div>
-        <button type="button" data-hud-close style="border:1px solid rgba(${c1},0.22);background:rgba(${c1},0.08);color:#c8d8ee;border-radius:${ui.closeRadius};padding:2px 9px;font-size:10.5px;cursor:pointer;">收起</button>
+        <button type="button" data-hud-close style="border:none;background:rgba(255,255,255,0.07);color:#d8e6f8;border-radius:${ui.closeRadius};padding:3px 10px;font-size:10.5px;cursor:pointer;">收起</button>
       </div>
 
       ${m.hasTelemetry ? `
-      <div style="display:flex;align-items:center;gap:16px;padding:12px 14px;border-radius:${ui.cardRadius};background:${ui.hudCardBg};border:1px solid rgba(${c1},0.16);">
+      <div style="display:flex;align-items:center;gap:16px;padding:12px 14px;border-radius:${ui.cardRadius};background:${ui.hudCardBg};border:none;">
         <div style="position:relative;width:76px;height:76px;flex-shrink:0;">
           <svg viewBox="0 0 76 76" style="width:100%;height:100%;transform:rotate(-90deg);">
             <defs>${ringDefs}</defs>
@@ -2007,33 +2499,33 @@
       </div>
       ` : ''}
 
-      <div style="display:flex;flex-direction:column;gap:7px;padding-top:6px;border-top:1px solid rgba(${c1},0.12);">
+      <div style="display:flex;flex-direction:column;gap:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06);">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span style="font-size:10.5px;font-weight:600;letter-spacing:0.05em;font-family:${titleFont};color:rgba(230,240,255,0.82);">MIX GAIN · 律动增益</span>
+          <span style="font-size:10.5px;font-weight:600;letter-spacing:0.05em;font-family:${titleFont};color:rgba(230,240,255,0.84);">MIX GAIN · 律动增益</span>
           <span style="font-size:10px;color:rgb(${c1});font-weight:500;">${INTENSITY_PRESETS[currentIntensity].label}</span>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
           ${INTENSITY_ORDER.map((lvlKey) => {
             const p = INTENSITY_PRESETS[lvlKey];
             const active = lvlKey === currentIntensity;
-            return `<button type="button" data-hud-intensity="${lvlKey}" style="border:1px solid ${active ? `rgba(${c1},0.52)` : `rgba(${c1},0.15)`};background:${active ? ui.activeBtnBg : `rgba(${c1},0.04)`};color:${active ? '#f6faff' : 'rgba(218,230,248,0.72)'};border-radius:${ui.btnRadius};padding:5px 4px;font-size:10.5px;font-weight:${active ? '600' : '500'};cursor:pointer;transition:all 200ms ease;">${p.label}</button>`;
+            return `<button type="button" data-hud-intensity="${lvlKey}" style="border:none;background:${active ? ui.activeBtnBg : 'rgba(255,255,255,0.05)'};color:${active ? '#f6faff' : 'rgba(218,230,248,0.72)'};border-radius:${ui.btnRadius};padding:5px 4px;font-size:10.5px;font-weight:${active ? '600' : '500'};cursor:pointer;transition:all 200ms ease;">${p.label}</button>`;
           }).join('')}
         </div>
       </div>
 
-      <div style="display:flex;flex-direction:column;gap:7px;padding-top:6px;border-top:1px solid rgba(${c1},0.12);">
+      <div style="display:flex;flex-direction:column;gap:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06);">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
           <button type="button" data-wave-tuner-toggle style="display:inline-flex;align-items:center;gap:4px;border:none;background:transparent;padding:0;font-size:10.5px;font-weight:600;letter-spacing:0.05em;font-family:${titleFont};color:rgba(230,240,255,0.84);cursor:pointer;">
             <span>SEND WAVE · 声波调参</span>
             <span style="font-size:9px;opacity:0.72;">${waveTunerOpen ? '▾' : '▸'}</span>
           </button>
           <div style="display:inline-flex;align-items:center;gap:5px;">
-            <button type="button" data-wave-preview style="border:1px solid rgba(${c1},0.34);background:${ui.activeBtnBg};color:#f4f8ff;border-radius:${ui.closeRadius};padding:1.5px 8px;font-size:10px;cursor:pointer;">试发</button>
-            ${waveTunerOpen ? `<button type="button" data-wave-reset style="border:1px solid rgba(${c1},0.18);background:rgba(${c1},0.05);color:rgba(218,230,248,0.76);border-radius:${ui.closeRadius};padding:1.5px 7px;font-size:10px;cursor:pointer;">重置</button>` : ''}
+            <button type="button" data-wave-preview style="border:none;background:${ui.activeBtnBg};color:#f4f8ff;border-radius:${ui.closeRadius};padding:2px 9px;font-size:10px;cursor:pointer;">试发</button>
+            ${waveTunerOpen ? `<button type="button" data-wave-reset style="border:none;background:rgba(255,255,255,0.06);color:rgba(218,230,248,0.78);border-radius:${ui.closeRadius};padding:2px 8px;font-size:10px;cursor:pointer;">重置</button>` : ''}
           </div>
         </div>
         ${waveTunerOpen ? `
-          <div style="display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-radius:${ui.cardRadius};background:rgba(${c1},0.04);border:1px solid rgba(${c1},0.12);">
+          <div style="display:flex;flex-direction:column;gap:7px;padding:9px 11px;border-radius:${ui.cardRadius};background:rgba(255,255,255,0.035);border:none;">
             <label style="display:flex;flex-direction:column;gap:2px;font-size:10.5px;">
               <div style="display:flex;justify-content:space-between;color:rgba(218,230,248,0.78);">
                 <span>速度倍率</span>
@@ -2271,6 +2763,7 @@
 
   const getMainPaneBounds = () => {
     const conv = document.querySelector('[data-testid="conversation-view"]') ||
+                 document.querySelector('[data-main-content-body]') ||
                  document.querySelector('main');
     const card = document.querySelector('.surface-composer-card');
     let paneL = 0, paneR = w;
@@ -2361,7 +2854,9 @@
         freq1: 4.9, speed1: 0.56,
         freq2: 10.4, speed2: -0.90,
         hueBase: dispStageHues[0], hueRange: dispStageRanges[0],
-        alphaScale: 0.28,
+        alphaScale: 0.30,
+        satMul: 0.90,
+        lightOff: -5,
         foldFreq: 2.9
       },
       {
@@ -2371,7 +2866,9 @@
         freq1: 6.5, speed1: -0.84,
         freq2: 12.8, speed2: 1.16,
         hueBase: dispStageHues[1], hueRange: dispStageRanges[1],
-        alphaScale: 0.46,
+        alphaScale: 0.45,
+        satMul: 0.96,
+        lightOff: 0,
         foldFreq: 4.1
       },
       {
@@ -2381,7 +2878,9 @@
         freq1: 8.8, speed1: 1.06,
         freq2: 16.4, speed2: -1.52,
         hueBase: dispStageHues[2], hueRange: dispStageRanges[2],
-        alphaScale: 0.24,
+        alphaScale: 0.25,
+        satMul: 0.72,
+        lightOff: 8,
         foldFreq: 5.1
       }
     ];
@@ -2438,12 +2937,14 @@
         if (intensity < 0.008) continue;
 
         const g = ctx.createLinearGradient(0, yTop, 0, yBot);
-        g.addColorStop(0, prismHsla(hue - 18, 76, 48, 0));
-        g.addColorStop(0.26, prismHsla(hue - 6, 82, 54, intensity * 0.44));
-        g.addColorStop(0.52, prismHsla(hue + 6, 88, 64 + beat * 6 * dispInt.beatAmp, intensity * 0.90));
-        g.addColorStop(0.68, prismHsla(hue + 10, 82, 72, intensity * (0.45 + foldHighlight * 0.32)));
-        g.addColorStop(0.86, prismHsla(hue - 14, 74, 46, intensity * 0.26));
-        g.addColorStop(1, prismHsla(hue - 24, 70, 40, 0));
+        const sMul = cur.satMul;
+        const lOff = cur.lightOff;
+        g.addColorStop(0, prismHsla(hue - 14, 76 * sMul, 48 + lOff, 0));
+        g.addColorStop(0.26, prismHsla(hue - 5, 82 * sMul, 54 + lOff, intensity * 0.44));
+        g.addColorStop(0.52, prismHsla(hue + 5, 86 * sMul, 64 + lOff + beat * 5 * dispInt.beatAmp, intensity * 0.90));
+        g.addColorStop(0.68, prismHsla(hue + 8, 80 * sMul, 72 + lOff, intensity * (0.45 + foldHighlight * 0.32)));
+        g.addColorStop(0.86, prismHsla(hue - 10, 74 * sMul, 46 + lOff, intensity * 0.26));
+        g.addColorStop(1, prismHsla(hue - 18, 70 * sMul, 40 + lOff, 0));
 
         ctx.fillStyle = g;
         ctx.fillRect(x - barW * 0.5, yTop, barW, yBot - yTop);
@@ -2487,9 +2988,9 @@
   };
 
   // Pre-allocated bottom ambient wave sparks (zero per-frame allocations)
-  // Pre-allocated 3D perspective particle wave lattice & cached glow sprites (zero per-frame GC)
-  const PW_ROWS = 16;
-  const PW_COLS = 46;
+  // Pre-allocated compact 3D perspective diamond particle ribbon & cached sprites (zero per-frame GC)
+  const PW_ROWS = 14;
+  const PW_COLS = 58;
   const PW_COUNT = PW_ROWS * PW_COLS;
   const pwU = new Float32Array(PW_COUNT);
   const pwRz = new Float32Array(PW_COUNT);
@@ -2498,25 +2999,33 @@
   const pwColorOff = new Float32Array(PW_COUNT);
   for (let r = 0; r < PW_ROWS; r++) {
     const rzBase = r / (PW_ROWS - 1);
-    const stagger = (r % 2) * 0.42;
+    const stagger = (r % 2) * 0.5;
     for (let c = 0; c < PW_COLS; c++) {
       const idx = r * PW_COLS + c;
-      const uRaw = (c + 0.5 + stagger + (Math.random() - 0.5) * 0.34) / PW_COLS;
+      const uRaw = (c + 0.5 + stagger + (Math.random() - 0.5) * 0.18) / PW_COLS;
       pwU[idx] = Math.max(0.01, Math.min(0.99, uRaw));
-      pwRz[idx] = Math.max(0, Math.min(1, rzBase + (Math.random() - 0.5) * 0.032));
-      pwSize[idx] = 0.72 + Math.random() * 0.58;
+      pwRz[idx] = Math.max(0, Math.min(1, rzBase + (Math.random() - 0.5) * 0.018));
+      pwSize[idx] = 0.78 + Math.random() * 0.44;
       pwPhase[idx] = Math.random() * Math.PI * 2;
       pwColorOff[idx] = (Math.random() - 0.5) * 0.28;
     }
   }
 
-  const PW_SPRITE_SZ = 24;
+  const PW_SPRITE_SZ = 28;
   const pwSprites = [0, 1, 2, 3, 4].map(() => {
     const cv = document.createElement('canvas');
     cv.width = PW_SPRITE_SZ;
     cv.height = PW_SPRITE_SZ;
     return { cv, ctx: cv.getContext('2d'), rgb: [-99, -99, -99] };
   });
+  const traceDiamond = (c, cx, cy, rx, ry) => {
+    c.beginPath();
+    c.moveTo(cx, cy - ry);
+    c.lineTo(cx + rx, cy);
+    c.lineTo(cx, cy + ry);
+    c.lineTo(cx - rx, cy);
+    c.closePath();
+  };
   const syncParticleSprite = (slot, rgb) => {
     const r0 = Math.round(rgb[0]);
     const g0 = Math.round(rgb[1]);
@@ -2530,44 +3039,52 @@
     const half = PW_SPRITE_SZ * 0.5;
     sctx.clearRect(0, 0, PW_SPRITE_SZ, PW_SPRITE_SZ);
     const core = [
-      Math.min(255, Math.round(r0 + (255 - r0) * 0.56)),
-      Math.min(255, Math.round(g0 + (255 - g0) * 0.56)),
-      Math.min(255, Math.round(b0 + (255 - b0) * 0.56))
+      Math.min(255, Math.round(r0 + (255 - r0) * 0.62)),
+      Math.min(255, Math.round(g0 + (255 - g0) * 0.62)),
+      Math.min(255, Math.round(b0 + (255 - b0) * 0.62))
     ];
-    const g = sctx.createRadialGradient(half, half, 0, half, half, half);
-    g.addColorStop(0.00, `rgba(${core[0]},${core[1]},${core[2]},1)`);
-    g.addColorStop(0.24, `rgba(${core[0]},${core[1]},${core[2]},0.86)`);
-    g.addColorStop(0.52, `rgba(${r0},${g0},${b0},0.38)`);
+    // Soft diamond ambient bloom behind the crisp facet core
+    const g = sctx.createRadialGradient(half, half, 0, half, half, half * 0.92);
+    g.addColorStop(0.00, `rgba(${r0},${g0},${b0},0.46)`);
+    g.addColorStop(0.42, `rgba(${r0},${g0},${b0},0.20)`);
     g.addColorStop(1.00, `rgba(${r0},${g0},${b0},0)`);
     sctx.fillStyle = g;
     sctx.fillRect(0, 0, PW_SPRITE_SZ, PW_SPRITE_SZ);
+    // Outer tinted diamond facet
+    traceDiamond(sctx, half, half, half * 0.54, half * 0.68);
+    sctx.fillStyle = `rgba(${r0},${g0},${b0},0.72)`;
+    sctx.fill();
+    // Crisp luminous inner diamond core
+    traceDiamond(sctx, half, half, half * 0.30, half * 0.40);
+    sctx.fillStyle = `rgba(${core[0]},${core[1]},${core[2]},0.98)`;
+    sctx.fill();
   };
 
   let bottomWavePhase = 0;
-  const bottomSparks = Array.from({ length: 22 }, (_, idx) => ({
-    u: 0.12 + (idx / 21) * 0.76 + (Math.random() - 0.5) * 0.04,
+  const bottomSparks = Array.from({ length: 18 }, (_, idx) => ({
+    u: 0.14 + (idx / 17) * 0.72 + (Math.random() - 0.5) * 0.04,
     yNorm: Math.random(),
-    speed: 0.10 + Math.random() * 0.16,
-    drift: (Math.random() - 0.5) * 0.022,
-    r: 2.4 + Math.random() * 2.8,
+    speed: 0.10 + Math.random() * 0.15,
+    drift: (Math.random() - 0.5) * 0.018,
+    r: 2.2 + Math.random() * 2.4,
     phase: Math.random() * Math.PI * 2,
     kind: idx % 5
   }));
 
-  // Clean-room standalone DJ Sona Bottom 3D Perspective Particle Wave Field (single RAF, zero extra canvas)
+  // Clean-room standalone DJ Sona Compact Bottom Diamond Particle Ribbon (single RAF, zero extra canvas)
   const drawBottomAuraWave = (dt, e, pane, colA, colB, colC, auraScale) => {
     const { paneL, paneW } = pane;
     if (paneW < 120 || h < 200) return;
 
     const activity = Math.min(1.45, e * 1.05 + thinkBlend * 0.90);
-    // Keep field height static so typing never shifts a boundary line up or down
-    const auraH = Math.min(285, Math.max(195, h * 0.29));
+    // Compact static band height hugging the composer bottom edge so typing never shifts a boundary line
+    const auraH = Math.min(126, Math.max(92, h * 0.135));
     const cx = paneL + paneW * 0.5;
-    const gearGain = Math.min(1.25, 0.70 + auraScale * 0.36);
+    const gearGain = Math.min(1.25, 0.72 + auraScale * 0.34);
 
     // Continuously integrate particle wave phase so speed transitions stay silky-smooth
     if (!reduceMotion) {
-      bottomWavePhase += dt * (0.88 + e * 1.25 + thinkBlend * 0.92);
+      bottomWavePhase += dt * (0.90 + e * 1.25 + thinkBlend * 0.92);
     }
     const wp = bottomWavePhase;
 
@@ -2590,16 +3107,16 @@
     ctx.rect(paneL, 0, paneW, h);
     ctx.clip();
 
-    // 1. Subtle multi-tone atmospheric horizon mist beneath the particle wave (fills full gradient radius to 0 alpha)
+    // 1. Subtle multi-tone atmospheric horizon mist beneath the compact ribbon (fills full gradient radius to 0 alpha)
     ctx.globalCompositeOperation = 'screen';
-    const mistGain = (0.46 + activity * 0.40) * gearGain;
-    const sway1 = Math.sin(flowPhase * 0.40) * paneW * 0.08;
-    const sway2 = Math.cos(flowPhase * 0.32 + 1.1) * paneW * 0.09;
+    const mistGain = (0.44 + activity * 0.38) * gearGain;
+    const sway1 = Math.sin(flowPhase * 0.40) * paneW * 0.07;
+    const sway2 = Math.cos(flowPhase * 0.32 + 1.1) * paneW * 0.08;
     const mistColA = [Math.round(p1[0]), Math.round(p1[1]), Math.round(p1[2])];
     const mistColB = [Math.round(p3[0]), Math.round(p3[1]), Math.round(p3[2])];
-    const radA = Math.min(340, Math.max(paneW * 0.32, 240));
-    const gxA = cx - paneW * 0.14 + sway1;
-    const gyA = h + 38;
+    const radA = Math.min(230, Math.max(paneW * 0.22, 165));
+    const gxA = cx - paneW * 0.13 + sway1;
+    const gyA = h + 28;
     const gA = ctx.createRadialGradient(gxA, gyA, 0, gxA, gyA, radA);
     gA.addColorStop(0.00, rgba(mistColA, Math.min(0.20, 0.105 * mistGain)));
     gA.addColorStop(0.45, rgba(mistColA, Math.min(0.08, 0.040 * mistGain)));
@@ -2608,9 +3125,9 @@
     ctx.fillStyle = gA;
     ctx.fillRect(paneL, Math.max(0, gyA - radA - 4), paneW, radA + 8);
 
-    const radB = Math.min(320, Math.max(paneW * 0.30, 220));
-    const gxB = cx + paneW * 0.15 + sway2;
-    const gyB = h + 42;
+    const radB = Math.min(215, Math.max(paneW * 0.20, 155));
+    const gxB = cx + paneW * 0.14 + sway2;
+    const gyB = h + 32;
     const gB = ctx.createRadialGradient(gxB, gyB, 0, gxB, gyB, radB);
     gB.addColorStop(0.00, rgba(mistColB, Math.min(0.18, 0.092 * mistGain)));
     gB.addColorStop(0.48, rgba(mistColB, Math.min(0.07, 0.034 * mistGain)));
@@ -2619,40 +3136,40 @@
     ctx.fillStyle = gB;
     ctx.fillRect(paneL, Math.max(0, gyB - radB - 4), paneW, radB + 8);
 
-    // 2. 3D Perspective Luminous Particle Wave Ocean (16 depth rows × 46 columns, 5-tone woven flow)
+    // 2. Compact 3D Perspective Diamond Particle Wave Ribbon (14 depth rows × 58 columns, 5-tone woven flow)
     ctx.globalCompositeOperation = 'lighter';
-    const baseAmp = (12 + activity * 19) * Math.min(1.22, 0.78 + auraScale * 0.28);
-    const alphaGain = (0.68 + activity * 0.32) * gearGain;
-    const rippleMix = 0.24 + e * 0.85 + thinkBlend * 0.55;
+    const baseAmp = (6.5 + activity * 11.5) * Math.min(1.22, 0.78 + auraScale * 0.28);
+    const alphaGain = (0.72 + activity * 0.30) * gearGain;
+    const rippleMix = 0.26 + e * 0.85 + thinkBlend * 0.55;
 
     for (let i = 0; i < PW_COUNT; i++) {
       const u = pwU[i];
       const rz = pwRz[i];
-      const edgeX = Math.pow(Math.sin(u * Math.PI), 0.92);
+      const edgeX = Math.pow(Math.sin(u * Math.PI), 0.90);
       if (edgeX < 0.04) continue;
 
-      const persp = 1 / (1 + rz * 1.35);
-      const sx = cx + (u - 0.5) * paneW * (0.48 + 0.66 * persp);
+      const persp = 1 / (1 + rz * 1.15);
+      const sx = cx + (u - 0.5) * paneW * (0.44 + 0.58 * persp);
 
       // Multi-harmonic 3D traveling wave + center-outward typing/thinking ripple
       const distC = Math.abs(u - 0.5);
-      const w1 = Math.sin(u * 8.6 + rz * 4.5 - wp * 1.32);
-      const w2 = Math.cos(u * 13.8 - rz * 5.4 + wp * 0.94) * 0.50;
-      const w3 = Math.sin(distC * 14.5 + rz * 3.1 - wp * 2.25) * rippleMix;
-      const waveVal = (w1 + w2 + w3) / (1.5 + rippleMix * 0.65);
+      const w1 = Math.sin(u * 9.2 + rz * 4.8 - wp * 1.32);
+      const w2 = Math.cos(u * 15.0 - rz * 5.6 + wp * 0.94) * 0.48;
+      const w3 = Math.sin(distC * 15.5 + rz * 3.1 - wp * 2.25) * rippleMix;
+      const waveVal = (w1 + w2 + w3) / (1.48 + rippleMix * 0.65);
 
-      const baseY = h - 4 - Math.pow(rz, 0.84) * (auraH * 0.96);
-      const lift = waveVal * baseAmp * (0.34 + 0.66 * persp) * edgeX;
+      const baseY = h - 5 - Math.pow(rz, 0.88) * (auraH * 0.92);
+      const lift = waveVal * baseAmp * (0.38 + 0.62 * persp) * edgeX;
       const sy = baseY - lift;
 
       const crest = Math.max(0, Math.min(1, waveVal * 0.52 + 0.5));
       // Smooth zero-to-zero depth feathering so the far horizon melts seamlessly with no visible line
-      const depthFade = Math.pow(Math.sin(Math.min(1, rz * 0.96 + 0.04) * Math.PI), 0.65) * Math.pow(1 - rz, 1.35);
+      const depthFade = Math.pow(Math.sin(Math.min(1, rz * 0.96 + 0.04) * Math.PI), 0.62) * Math.pow(1 - rz, 1.25);
       const shimmer = 0.72 + 0.28 * Math.sin(wp * 2.6 + pwPhase[i]);
-      const a = Math.min(0.95, edgeX * depthFade * (0.24 + crest * 0.70) * shimmer * alphaGain);
+      const a = Math.min(0.95, edgeX * depthFade * (0.28 + crest * 0.68) * shimmer * alphaGain);
       if (a < 0.015) continue;
 
-      const rad = (2.2 + persp * 3.2) * pwSize[i] * (0.74 + crest * 0.48 + activity * 0.12);
+      const rad = (2.6 + persp * 3.0) * pwSize[i] * (0.76 + crest * 0.42 + activity * 0.10);
       // Organic 5-tone iridescent weave: peak crests glint in slot 4, wave body flows smoothly across slots 0..3
       let colSlot;
       if (crest > 0.78 && shimmer > 0.76) {
@@ -3088,16 +3605,8 @@
   document.addEventListener('focusin', applyComposerInline, { passive: true, capture: true });
   document.addEventListener('focusout', onFocusOut, { passive: true, capture: true });
   const applyModelPopupGlass = () => {
-    const cfg = FORMS[currentForm];
     document.querySelectorAll('[data-testid="model-selector-panel"]').forEach((el) => {
-      el.style.setProperty('background', cfg.compBgFocus.replace(/0\.\d+\)/, '0.94)'), 'important');
-      el.style.setProperty('backdrop-filter', 'blur(26px) saturate(145%)', 'important');
-      el.style.setProperty('-webkit-backdrop-filter', 'blur(26px) saturate(145%)', 'important');
-      el.style.setProperty('border', `1px solid ${cfg.compBorder}`, 'important');
-      el.style.setProperty('border-radius', '18px', 'important');
-      el.style.setProperty('padding', '10px 10px 12px', 'important');
-      el.style.setProperty('box-sizing', 'border-box', 'important');
-      el.style.setProperty('box-shadow', 'inset 0 1px 0 rgba(255,255,255,0.09), 0 24px 56px -12px rgba(0,0,0,0.72)', 'important');
+      ['background', 'backdrop-filter', '-webkit-backdrop-filter', 'border', 'outline', 'border-radius', 'padding', 'box-shadow'].forEach((k) => el.style.removeProperty(k));
     });
   };
 
