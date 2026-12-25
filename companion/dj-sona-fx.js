@@ -2948,6 +2948,9 @@
 
   // Smooth blend between idle form wash and iOS Gemini flowing multi-color aurora while thinking/running
   let thinkBlend = 0;
+  let thinkScanPhase = 0;
+  let thinkRippleCooldown = 0.45;
+  let thinkRippleStep = 0;
   let flowPhase = 0;
   let lastFrameTs = 0;
   let prismTime = 0;
@@ -3020,12 +3023,12 @@
   const drawPrismStage = (dt, t, e, blend, pane) => {
     const { paneL, paneW } = pane;
     const cx = paneL + paneW * 0.5;
-    // Continuously integrate phase so changing speedScale never jumps or jitters!
-    prismTime += dt * dispInt.speedScale;
+    // Continuously integrate phase (accelerates smoothly while AI is thinking — never jumps!)
+    prismTime += dt * dispInt.speedScale * (1 + thinkBlend * 0.38);
     const ts = prismTime;
 
     // Continuous smooth BPM rhythm engine (boosted gently by typing/thinking)
-    const activeBpm = dispInt.bpm + thinkBlend * 8;
+    const activeBpm = dispInt.bpm + thinkBlend * 12;
     prismBeatPhase += dt * (activeBpm / 60);
     const beatIdx = Math.floor(prismBeatPhase);
     if (beatIdx !== prismLastBeat) {
@@ -3034,9 +3037,34 @@
     }
     prismBeatRaw *= Math.pow(0.075, dt);
     prismBeatSmooth += (prismBeatRaw - prismBeatSmooth) * (1 - Math.pow(0.001, dt));
-    const beat = Math.min(1.25, prismBeatSmooth + e * 0.55 + thinkBlend * 0.25);
+    const beat = Math.min(1.25, prismBeatSmooth + e * 0.55 + thinkBlend * 0.32);
 
-    // Advance interactive/keystroke ripples
+    // Thinking resonance: smooth dual traveling light crests + periodic gentle outward ripples
+    if (thinkBlend > 0.01 && !reduceMotion) {
+      thinkScanPhase += dt * (0.72 + dispInt.speedScale * 0.45);
+    }
+    if (thinkBlend > 0.35 && dispInt.curtainAlpha > 0.05 && !reduceMotion) {
+      thinkRippleCooldown -= dt;
+      if (thinkRippleCooldown <= 0) {
+        const anchors = [0.50, 0.34, 0.66, 0.44, 0.56];
+        const anchorU = anchors[thinkRippleStep % anchors.length];
+        thinkRippleStep++;
+        thinkRippleCooldown = 1.25 + (thinkRippleStep % 3) * 0.18;
+        prismRipples.push({
+          u: anchorU,
+          age: 0,
+          power: (0.48 + dispInt.beatAmp * 0.24) * thinkBlend,
+          hueShift: thinkRippleStep % 2 === 0 ? 1 : -1
+        });
+        if (prismRipples.length > 6) prismRipples.shift();
+      }
+    } else {
+      thinkRippleCooldown = Math.min(thinkRippleCooldown, 0.35);
+    }
+    const scanU1 = 0.5 + 0.36 * Math.sin(thinkScanPhase);
+    const scanU2 = 0.5 - 0.32 * Math.cos(thinkScanPhase * 0.76 + 0.95);
+
+    // Advance interactive/keystroke & thinking ripples
     for (let i = prismRipples.length - 1; i >= 0; i--) {
       prismRipples[i].age += dt * (0.78 + dispInt.speedScale * 0.25);
       if (prismRipples[i].age > 1.25) prismRipples.splice(i, 1);
@@ -3137,6 +3165,17 @@
           }
         }
 
+        // Smooth dual traveling thinking-resonance crests gliding across the vertical curtains
+        let thinkBoost = 0;
+        let thinkHue = 0;
+        if (thinkBlend > 0.02) {
+          const g1 = Math.exp(-Math.pow((u - scanU1) / 0.13, 2));
+          const g2 = Math.exp(-Math.pow((u - scanU2) / 0.15, 2)) * 0.72;
+          const scanEnv = Math.min(1.15, g1 + g2) * thinkBlend;
+          thinkBoost = scanEnv * (0.44 + c * 0.10);
+          thinkHue = (g1 - g2) * 18 * thinkBlend;
+        }
+
         const foldWave =
           0.54 +
           0.46 * Math.sin(u * Math.PI * cur.foldFreq + ts * cur.speed1 * 0.6 + c * 1.5) *
@@ -3146,21 +3185,22 @@
         const waveY =
           Math.sin(u * cur.freq1 + ts * cur.speed1) * cur.ampY * 0.65 +
           Math.cos(u * cur.freq2 + ts * cur.speed2) * cur.ampY * 0.35 +
-          Math.sin(distC * 4.6 - ts * 1.6) * (5 + beat * 10 * dispInt.beatAmp);
+          Math.sin(distC * 4.6 - ts * 1.6) * (5 + beat * 10 * dispInt.beatAmp) -
+          thinkBoost * 16;
 
         const centerArch = -Math.exp(-Math.pow((u - 0.5) / 0.24, 2)) * (stageH * 0.06 + beat * 8 * dispInt.beatAmp);
         const cy = cur.baseY + waveY + centerArch;
-        const span = cur.baseSpan * (0.58 + foldHighlight * 0.52 + beatBoost * 0.24 + rippleBoost * 0.34);
+        const span = cur.baseSpan * (0.58 + foldHighlight * 0.52 + beatBoost * 0.24 + rippleBoost * 0.34 + thinkBoost * 0.32);
         const yTop = cy - span * 0.56;
         const yBot = cy + span * 0.44;
 
-        const hue = cur.hueBase + Math.sin(u * 4.6 - ts * 0.62 + c) * cur.hueRange + rippleHue;
-        const intensity = Math.min(0.76,
+        const hue = cur.hueBase + Math.sin(u * 4.6 - ts * 0.62 + c) * cur.hueRange + rippleHue + thinkHue;
+        const intensity = Math.min(0.80,
           blend *
           edgeFade *
           cur.alphaScale *
           dispInt.curtainAlpha *
-          (0.34 + foldHighlight * 0.78 + beatBoost * 0.32 + rippleBoost * 0.55)
+          (0.34 + foldHighlight * 0.78 + beatBoost * 0.32 + rippleBoost * 0.55 + thinkBoost * 0.48)
         );
         if (intensity < 0.008) continue;
 
@@ -3177,8 +3217,8 @@
         ctx.fillStyle = g;
         ctx.fillRect(x - barW * 0.5, yTop, barW, yBot - yTop);
 
-        if (foldHighlight > 0.62 || rippleBoost > 0.20) {
-          const coreAlpha = Math.min(0.52, intensity * dispInt.coreFilament * (0.55 + beat * 0.25 + rippleBoost * 0.35));
+        if (foldHighlight > 0.62 || rippleBoost > 0.20 || thinkBoost > 0.22) {
+          const coreAlpha = Math.min(0.58, intensity * dispInt.coreFilament * (0.55 + beat * 0.25 + rippleBoost * 0.35 + thinkBoost * 0.42));
           ctx.fillStyle = prismHsla(hue + 12, 74, 84, coreAlpha);
           ctx.fillRect(x - 0.45, cy - span * 0.22, 0.9, span * 0.42);
         }
