@@ -577,22 +577,20 @@
   glassStyleEl.textContent = `
     html [data-testid="conversation-view"] [data-testid="agent-response"][data-sm-prism-card="1"] {
       box-sizing: border-box !important;
-      width: calc(100% + 34px) !important;
-      margin-left: -17px !important;
-      margin-right: -17px !important;
+      width: calc(100% + 32px) !important;
+      margin-left: -16px !important;
+      margin-right: -16px !important;
       margin-bottom: 10px !important;
       padding: 12px 16px !important;
       background-color: rgba(var(--sm-glass-rgb, 11, 9, 20), 0) !important;
       backdrop-filter: blur(0px) saturate(100%) !important;
       -webkit-backdrop-filter: blur(0px) saturate(100%) !important;
-      border: 1px solid rgba(var(--sm-glass-accent, 210, 120, 186), 0) !important;
+      border: none !important;
+      box-shadow: none !important;
       border-radius: 16px !important;
       text-shadow: 0 1px 3px rgba(4, 3, 10, 0);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0), 0 6px 20px -12px rgba(4, 3, 10, 0) !important;
       transition:
         background-color 560ms cubic-bezier(0.22, 1, 0.36, 1),
-        border-color 560ms cubic-bezier(0.22, 1, 0.36, 1),
-        box-shadow 560ms cubic-bezier(0.22, 1, 0.36, 1),
         backdrop-filter 560ms cubic-bezier(0.22, 1, 0.36, 1),
         -webkit-backdrop-filter 560ms cubic-bezier(0.22, 1, 0.36, 1),
         text-shadow 520ms ease !important;
@@ -601,20 +599,18 @@
       background-color: rgba(var(--sm-glass-rgb, 11, 9, 20), 0.20) !important;
       backdrop-filter: blur(4px) saturate(115%) !important;
       -webkit-backdrop-filter: blur(4px) saturate(115%) !important;
-      border-color: rgba(var(--sm-glass-accent, 210, 120, 186), 0.10) !important;
       text-shadow: 0 1px 3px rgba(4, 3, 10, 0.78);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 6px 20px -12px rgba(4, 3, 10, 0.26) !important;
     }
 
     html [data-testid="conversation-view"] [data-testid="worked-for-collapsible"],
     html [data-testid="conversation-view"] [data-testid="tool-group-collapsible"] {
-      border: 1px solid rgba(var(--sm-glass-accent, 210, 120, 186), 0) !important;
+      border: none !important;
+      box-shadow: none !important;
       border-radius: 10px !important;
       backdrop-filter: blur(0px) saturate(100%) !important;
       -webkit-backdrop-filter: blur(0px) saturate(100%) !important;
       transition:
         background-color 520ms cubic-bezier(0.22, 1, 0.36, 1),
-        border-color 520ms cubic-bezier(0.22, 1, 0.36, 1),
         backdrop-filter 520ms cubic-bezier(0.22, 1, 0.36, 1),
         -webkit-backdrop-filter 520ms cubic-bezier(0.22, 1, 0.36, 1) !important;
     }
@@ -623,23 +619,22 @@
       background-color: rgba(var(--sm-glass-rgb, 11, 9, 20), 0.16) !important;
       backdrop-filter: blur(3px) saturate(112%) !important;
       -webkit-backdrop-filter: blur(3px) saturate(112%) !important;
-      border-color: rgba(var(--sm-glass-accent, 210, 120, 186), 0.08) !important;
     }
 
     html [data-testid="conversation-view"] [data-testid="worked-for-collapsible"] + div[data-sm-prism-detail="1"],
     html [data-testid="conversation-view"] [data-testid="tool-group-collapsible"] + div[data-sm-prism-detail="1"] {
       box-sizing: border-box !important;
-      width: calc(100% + 26px) !important;
-      margin: 2px -13px 0 -13px !important;
+      width: calc(100% + 24px) !important;
+      margin: 2px -12px 0 -12px !important;
       padding: 6px 12px !important;
       background-color: rgba(var(--sm-glass-rgb, 11, 9, 20), 0) !important;
-      border: 1px solid rgba(var(--sm-glass-accent, 210, 120, 186), 0) !important;
+      border: none !important;
+      box-shadow: none !important;
       border-radius: 12px !important;
       backdrop-filter: blur(0px) saturate(100%) !important;
       -webkit-backdrop-filter: blur(0px) saturate(100%) !important;
       transition:
         background-color 520ms cubic-bezier(0.22, 1, 0.36, 1),
-        border-color 520ms cubic-bezier(0.22, 1, 0.36, 1),
         backdrop-filter 520ms cubic-bezier(0.22, 1, 0.36, 1),
         -webkit-backdrop-filter 520ms cubic-bezier(0.22, 1, 0.36, 1) !important;
     }
@@ -648,14 +643,19 @@
       background-color: rgba(var(--sm-glass-rgb, 11, 9, 20), 0.18) !important;
       backdrop-filter: blur(3px) saturate(112%) !important;
       -webkit-backdrop-filter: blur(3px) saturate(112%) !important;
-      border-color: rgba(var(--sm-glass-accent, 210, 120, 186), 0.07) !important;
+    }
+
+    /* Prevent nested double-frosted layering inside an already-frosted card or expanded detail */
+    html[data-sm-glass="on"] [data-testid="conversation-view"] :is([data-sm-prism-card="1"], [data-sm-prism-detail="1"]) :is([data-testid="worked-for-collapsible"], [data-testid="tool-group-collapsible"], [data-sm-prism-detail="1"]) {
+      background-color: transparent !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
     }
 
     html [data-testid="conversation-view"] [data-testid="user-message-bubble"],
     html [data-testid="conversation-view"] [data-testid="changed-files-card"] {
       transition:
         background-color 560ms cubic-bezier(0.22, 1, 0.36, 1),
-        box-shadow 560ms cubic-bezier(0.22, 1, 0.36, 1),
         backdrop-filter 560ms cubic-bezier(0.22, 1, 0.36, 1),
         -webkit-backdrop-filter 560ms cubic-bezier(0.22, 1, 0.36, 1) !important;
     }
@@ -663,7 +663,6 @@
       background-color: rgba(var(--sm-glass-rgb, 11, 9, 20), 0.34) !important;
       backdrop-filter: blur(5px) saturate(115%) !important;
       -webkit-backdrop-filter: blur(5px) saturate(115%) !important;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 6px 18px -10px rgba(4, 3, 10, 0.26) !important;
     }
     html[data-sm-glass="on"] [data-testid="conversation-view"] [data-testid="changed-files-card"] {
       background-color: rgba(var(--sm-glass-rgb, 11, 9, 20), 0.24) !important;
@@ -675,6 +674,33 @@
       background-color: rgba(var(--sm-glass-rgb, 11, 9, 20), 0.14) !important;
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
+    }
+
+    /* Translucent theme-tinted Markdown tables (removes double-stacked 65% opaque black wrapper & opaque header) */
+    html [data-testid="conversation-view"] .md-table-scroll {
+      background-color: transparent !important;
+      border: none !important;
+    }
+    html [data-testid="conversation-view"] .md-table-frame,
+    html [data-testid="conversation-view"] .agy-md-table {
+      background-color: rgba(var(--sm-glass-rgb, 11, 9, 20), 0.24) !important;
+      border: 1px solid rgba(var(--sm-glass-accent, 210, 120, 186), 0.14) !important;
+      border-radius: 12px !important;
+      transition: background-color 480ms ease, border-color 480ms ease !important;
+    }
+    html [data-testid="conversation-view"] .md-table-el thead th {
+      background-color: rgba(var(--sm-glass-accent, 210, 120, 186), 0.10) !important;
+      border-color: rgba(var(--sm-glass-accent, 210, 120, 186), 0.14) !important;
+    }
+    html [data-testid="conversation-view"] .md-table-el tbody td {
+      background-color: transparent !important;
+      border-color: rgba(var(--sm-glass-accent, 210, 120, 186), 0.08) !important;
+    }
+    html [data-testid="conversation-view"] .md-table-el tbody tr:hover td {
+      background-color: rgba(var(--sm-glass-accent, 210, 120, 186), 0.055) !important;
+    }
+    html [data-testid="conversation-view"] .md-table-el code {
+      background-color: rgba(var(--sm-glass-accent, 210, 120, 186), 0.11) !important;
     }
   `;
   document.head.appendChild(glassStyleEl);
@@ -739,16 +765,59 @@
     wasThinking = !!isThinking;
   };
 
-  // ── 5-Layer Optical Send Lens Wave Engine (all 4 forms, theme-colored) ──
-  // Layer 2: Lens distortion (outer stretch, inner compress) via SVG feDisplacementMap
-  // Layer 3: RGB channel separation (R +8%, G 0%, B -8% displacement; text outside ring untouched)
-  // Layer 4: 4-band smooth color ring (light mode = multiply tint, dark mode = screen additive glow)
-  // Layer 5: Edge glass-bevel refraction strictly inside content pane (window frame untouched)
-  // Layer 6: Border & divider specular reflection as wavefront passes (weaker in dark mode)
+  // ── Rounded-Rectangle Composer Shockwave + Spatial Lens Ripple Engine ──
+  // Expands from the exact .surface-composer-card rounded-rect silhouette outward across the viewport.
+  // Tunable core parameters (hot-adjustable via window.__slateMistTypingAura.setSendWaveConfig({...}))
+  const SEND_WAVE_CONFIG = {
+    durationMs: 820,          // Total expansion duration (650–850ms: snappy release, silky dissolve)
+    bandWidth: 148,           // Wide creamy spectral aura band width around the rounded-rect wave (px)
+    refractionScale: 16.5,    // SVG feDisplacementMap rounded-rect SDF spatial ripple strength (px; 0 disables)
+    chromaticShift: 0.045,    // Subtle optical lens dispersion inside passing wave band (±4.5%)
+    opacity: 1.0,             // Global visual opacity multiplier (0.2–1.5)
+    bodyPhaseLagMs: 36,       // Phase lag of refractive displacement & body behind lead aura (ms)
+    wakePhaseLagMs: 58,       // Phase lag of vapor wake & sparse stardust behind lead (ms)
+    cornerGrowth: 0.55,       // Corner-radius expansion ratio (keeps rounded-rect silhouette sleek & organic)
+    edgeGlowWidth: 56,        // Soft beveled glass edge bloom width along viewport borders (px)
+    moteCount: 10,            // Sparse airy motes drifting off the top rounded-rect perimeter
+    maxConcurrent: 4,         // Max overlapping waves on rapid consecutive sends
+    reducedMotionPulse: true  // Degrade to subtle composer rim glow pulse when prefers-reduced-motion is enabled
+  };
+
+  const SEND_WAVE_PALETTES = {
+    kinetic: {
+      outer: [120, 224, 255],
+      mid:   [64, 152, 255],
+      inner: [94, 108, 236],
+      edge:  [104, 198, 255],
+      crest: [214, 246, 255]
+    },
+    concussive: {
+      outer: [236, 170, 128],
+      mid:   [204, 114, 138],
+      inner: [132, 86, 158],
+      edge:  [224, 148, 126],
+      crest: [255, 234, 214]
+    },
+    ethereal: {
+      outer: [218, 174, 228],
+      mid:   [154, 134, 224],
+      inner: [104, 144, 220],
+      edge:  [178, 156, 232],
+      crest: [244, 238, 255]
+    },
+    prism: {
+      outer: [228, 134, 178],
+      mid:   [158, 106, 224],
+      inner: [88, 124, 234],
+      edge:  [184, 126, 238],
+      crest: [248, 234, 250]
+    }
+  };
+
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const XLINK_NS = 'http://www.w3.org/1999/xlink';
-  const MAP_W = 160;
-  const MAP_H = 100;
+  const MAP_W = 128;
+  const MAP_H = 80;
 
   let lensSvg = null;
   let lensFeImg = null;
@@ -762,6 +831,59 @@
   let activeLensTarget = null;
   let savedLensTargetFilter = '';
   const sendWaves = [];
+
+  // Damping curve matching cubic-bezier(0.16, 1, 0.3, 1): snappy initial release, silky slow settle
+  const easeSpatial = (t) => {
+    const c = Math.max(0, Math.min(1, t));
+    return 1 - Math.pow(1 - c, 3.6);
+  };
+
+  // Trace a rounded rectangle path cleanly (with fallback if roundRect is absent)
+  const traceRoundedRect = (c, x, y, w, h, r) => {
+    const rad = Math.max(0, Math.min(r, w * 0.5, h * 0.5));
+    c.beginPath();
+    if (typeof c.roundRect === 'function') {
+      c.roundRect(x, y, w, h, rad);
+    } else {
+      c.moveTo(x + rad, y);
+      c.lineTo(x + w - rad, y);
+      c.quadraticCurveTo(x + w, y, x + w, y + rad);
+      c.lineTo(x + w, y + h - rad);
+      c.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+      c.lineTo(x + rad, y + h);
+      c.quadraticCurveTo(x, y + h, x, y + h - rad);
+      c.lineTo(x, y + rad);
+      c.quadraticCurveTo(x, y, x + rad, y);
+      c.closePath();
+    }
+  };
+
+  // Exact Signed Distance Field (SDF) + outward unit normal of a rounded rectangle
+  // sd = 0 right on the composer outline; sd = exp on the expanding rounded-rect wavefront!
+  const evalRoundedBoxSdf = (x, y, cx, cy, hw, hh, cr) => {
+    const dx = x - cx;
+    const dy = y - cy;
+    const bx = Math.max(1, hw - cr);
+    const by = Math.max(1, hh - cr);
+    const qx = Math.abs(dx) - bx;
+    const qy = Math.abs(dy) - by;
+    const ox = Math.max(qx, 0);
+    const oy = Math.max(qy, 0);
+    const outLen = Math.hypot(ox, oy);
+    const sd = outLen + Math.min(Math.max(qx, qy), 0) - cr;
+
+    let nx = 0;
+    let ny = 0;
+    if (outLen > 0.001) {
+      nx = (dx >= 0 ? 1 : -1) * (ox / outLen);
+      ny = (dy >= 0 ? 1 : -1) * (oy / outLen);
+    } else if (qx > qy) {
+      nx = dx >= 0 ? 1 : -1;
+    } else {
+      ny = dy >= 0 ? 1 : -1;
+    }
+    return { sd, nx, ny };
+  };
 
   const ensureLensFilter = () => {
     if (lensSvg && lensFeImg && lensDispR && lensDispG && lensDispB) return true;
@@ -810,7 +932,6 @@
         result: 'dispMap'
       });
 
-      // Green = 1.00x base, Red = +8% (1.08x), Blue = -8% (0.92x)
       const dispG = mk('feDisplacementMap', {
         in: 'SourceGraphic',
         in2: 'dispMap',
@@ -858,7 +979,7 @@
       const blendRG = mk('feBlend', { in: 'onlyR', in2: 'onlyG', mode: 'screen', result: 'rg' });
       const blendRGB = mk('feBlend', { in: 'rg', in2: 'onlyB', mode: 'screen', result: 'rgb' });
 
-      // Blue channel of dispMap holds smooth wave+bevel mask so outside-ring text stays 100% untouched
+      // Blue channel holds the narrow wave-band mask so outside-wave text stays 100% crisp
       const waveMask = mk('feColorMatrix', {
         in: 'dispMap',
         type: 'matrix',
@@ -916,7 +1037,7 @@
     try {
       const root = document.documentElement;
       if (root.classList && root.classList.contains('light')) return true;
-      const dtAttr = (root.getAttribute('data-theme') || root.getAttribute('data-color-mode') || '').toLowerCase();
+      const dtAttr = (root.getAttribute('data-theme') || root.getAttribute('data-color-mode') || root.getAttribute('data-ag-cs-theme') || '').toLowerCase();
       if (dtAttr.includes('light')) return true;
       if (dtAttr.includes('dark')) return false;
       if (typeof window.getComputedStyle === 'function') {
@@ -951,52 +1072,23 @@
     return { paneEl, rect };
   };
 
-  // Snapshot visible dividers & card borders inside the content pane once per send (no per-frame DOM queries)
   const capturePaneBorders = (paneEl, rect) => {
     const segments = [];
-    if (!paneEl || typeof paneEl.querySelectorAll !== 'function' || typeof window.getComputedStyle !== 'function') {
-      return segments;
-    }
+    if (!paneEl || typeof paneEl.querySelectorAll !== 'function') return segments;
     try {
       const nodes = paneEl.querySelectorAll(
-        'hr, [role="separator"], .surface-composer-card, pre, blockquote, table, [class*="card"], [class*="border"], [class*="divider"], [data-testid]'
+        'hr, [role="separator"], .surface-composer-card, pre, blockquote, table, [data-testid="changed-files-card"], [data-testid="user-message-bubble"]'
       );
-      const maxNodes = Math.min(nodes.length, 90);
-      const pL = rect.left;
-      const pT = rect.top;
-      const pR = rect.left + rect.width;
-      const pB = rect.top + rect.height;
-
-      for (let i = 0; i < maxNodes && segments.length < 64; i++) {
+      const maxNodes = Math.min(nodes.length, 60);
+      const pL = rect.left, pT = rect.top, pR = rect.left + rect.width, pB = rect.top + rect.height;
+      for (let i = 0; i < maxNodes && segments.length < 36; i++) {
         const el = nodes[i];
         if (!el || typeof el.getBoundingClientRect !== 'function') continue;
         const r = el.getBoundingClientRect();
-        if (r.width < 18 && r.height < 18) continue;
-        if (r.right < pL || r.left > pR || r.bottom < pT || r.top > pB) continue;
-
-        const cs = window.getComputedStyle(el);
-        const isSep = el.tagName === 'HR' || el.getAttribute('role') === 'separator';
-        const bwT = parseFloat(cs.borderTopWidth) || 0;
-        const bwB = parseFloat(cs.borderBottomWidth) || 0;
-        const bwL = parseFloat(cs.borderLeftWidth) || 0;
-        const bwR = parseFloat(cs.borderRightWidth) || 0;
-
-        if (isSep) {
-          const y = (r.top + r.bottom) * 0.5;
-          segments.push({ x1: r.left, y1: y, x2: r.right, y2: y, weight: 1.15 });
-          continue;
-        }
-        if (bwT >= 0.5 && cs.borderTopStyle !== 'none') {
-          segments.push({ x1: r.left, y1: r.top, x2: r.right, y2: r.top, weight: 1.0 });
-        }
-        if (bwB >= 0.5 && cs.borderBottomStyle !== 'none') {
-          segments.push({ x1: r.left, y1: r.bottom, x2: r.right, y2: r.bottom, weight: 1.0 });
-        }
-        if (bwL >= 0.5 && cs.borderLeftStyle !== 'none' && r.height > 24) {
-          segments.push({ x1: r.left, y1: r.top, x2: r.left, y2: r.bottom, weight: 0.85 });
-        }
-        if (bwR >= 0.5 && cs.borderRightStyle !== 'none' && r.height > 24) {
-          segments.push({ x1: r.right, y1: r.top, x2: r.right, y2: r.bottom, weight: 0.85 });
+        if (r.width < 32 || r.right < pL || r.left > pR || r.bottom < pT || r.top > pB) continue;
+        segments.push({ x1: Math.max(pL, r.left), x2: Math.min(pR, r.right), y: r.top, weight: 0.9 });
+        if (r.height > 28) {
+          segments.push({ x1: Math.max(pL, r.left), x2: Math.min(pR, r.right), y: r.bottom, weight: 0.65 });
         }
       }
     } catch {}
@@ -1005,9 +1097,7 @@
 
   const clearLensFilter = () => {
     if (activeLensTarget) {
-      try {
-        activeLensTarget.style.filter = savedLensTargetFilter;
-      } catch {}
+      try { activeLensTarget.style.filter = savedLensTargetFilter; } catch {}
       activeLensTarget = null;
       savedLensTargetFilter = '';
     }
@@ -1016,68 +1106,68 @@
     if (lensDispB) lensDispB.setAttribute('scale', '0');
   };
 
-  const updateLensDisplacementMap = (wave, radius, ringW, fadeEnv, peakScale) => {
+  // Rounded-rectangle SDF spatial medium displacement map
+  // Pushes space smoothly perpendicular to the expanding composer rounded-rectangle silhouette!
+  const updateRoundedRectLensMap = (activeLensWaves, rect, peakScale) => {
     if (!lensImgData || !lensMapCtx || !lensFeImg || !lensMapCanvas || typeof lensMapCanvas.toDataURL !== 'function') {
       return;
     }
-    const { rect, localCx, localCy } = wave;
     const rw = Math.max(1, rect.width);
     const rh = Math.max(1, rect.height);
-    const bevelPx = Math.min(46, Math.max(24, Math.min(rw, rh) * 0.065));
-    const bevelEdgeBand = ringW * 1.35;
-    const invRingW = 1 / Math.max(1, ringW);
+    const bevelPx = Math.min(46, Math.max(24, Math.min(rw, rh) * 0.06));
     const data = lensImgData.data;
 
     let idx = 0;
     for (let py = 0; py < MAP_H; py++) {
       const y = ((py + 0.5) / MAP_H) * rh;
-      const dy = y - localCy;
       const dTop = y;
       const dBot = rh - y;
-
       for (let px = 0; px < MAP_W; px++) {
         const x = ((px + 0.5) / MAP_W) * rw;
-        const dx = x - localCx;
-        const dist = Math.hypot(dx, dy);
+        const dLeft = x;
+        const dRight = rw - x;
+        const minEdge = Math.min(dLeft, dRight, dTop, dBot);
 
         let dispX = 0;
         let dispY = 0;
         let mask = 0;
 
-        // Layer 2: Optical lens distortion — outer side stretches, inner side compresses
-        // Sampling at r_src = r + S * bell(s) makes dr/dr_src > 1 for r > R (outer stretch)
-        // and dr/dr_src < 1 for r < R (inner compress), visually pushing space outward.
-        const s = (dist - radius) * invRingW;
-        if (s > -1 && s < 1 && dist > 1) {
-          const bell = 0.5 * (1 + Math.cos(Math.PI * s));
-          const mag = bell * fadeEnv;
-          const invD = 1 / dist;
-          dispX += dx * invD * mag;
-          dispY += dy * invD * mag;
-          mask = Math.max(mask, Math.min(1, Math.pow(bell, 0.55) * 1.15));
-        }
+        for (let wIdx = 0; wIdx < activeLensWaves.length; wIdx++) {
+          const { wave, exp, bandW, fade } = activeLensWaves[wIdx];
+          const { sd, nx, ny } = evalRoundedBoxSdf(
+            x, y,
+            wave.localCx, wave.localCy,
+            wave.hw, wave.hh,
+            wave.boxR
+          );
+          const s = (sd - exp) / Math.max(26, bandW * 0.68);
+          if (s > -1 && s < 1) {
+            // Smooth spatial wave crest pushing medium outward perpendicular to the rounded-rect edge
+            const bell = 0.5 * (1 + Math.cos(Math.PI * s));
+            const ripple = bell * (1 - 0.30 * Math.sin(Math.PI * s));
+            const mag = ripple * fade;
+            dispX += nx * mag;
+            dispY += ny * mag;
+            mask = Math.max(mask, Math.min(1, Math.pow(bell, 0.56) * fade * 1.28));
+          }
 
-        // Layer 5: Edge glass-bevel refraction strictly inside pane boundaries
-        // When the ring hits an edge, pull samples inward so content stretches gently toward the bevel.
-        const dLeft = x;
-        const dRight = rw - x;
-        const minEdge = Math.min(dLeft, dRight, dTop, dBot);
-        if (minEdge < bevelPx) {
-          const edgeHit = Math.exp(-Math.pow((dist - radius) / bevelEdgeBand, 2));
-          if (edgeHit > 0.03) {
-            const bevelEnv = Math.pow(1 - minEdge / bevelPx, 2) * edgeHit * fadeEnv * 0.78;
-            if (dLeft < bevelPx) dispX += Math.pow(1 - dLeft / bevelPx, 2) * edgeHit * fadeEnv * 0.78;
-            if (dRight < bevelPx) dispX -= Math.pow(1 - dRight / bevelPx, 2) * edgeHit * fadeEnv * 0.78;
-            if (dTop < bevelPx) dispY += Math.pow(1 - dTop / bevelPx, 2) * edgeHit * fadeEnv * 0.78;
-            if (dBot < bevelPx) dispY -= Math.pow(1 - dBot / bevelPx, 2) * edgeHit * fadeEnv * 0.78;
-            mask = Math.max(mask, Math.min(1, bevelEnv * 2.1));
+          if (minEdge < bevelPx) {
+            const edgeHit = Math.exp(-Math.pow((sd - exp) / Math.max(38, bandW * 1.05), 2));
+            if (edgeHit > 0.03) {
+              const bEnv = Math.pow(1 - minEdge / bevelPx, 2) * edgeHit * fade * 0.62;
+              if (dLeft < bevelPx) dispX += Math.pow(1 - dLeft / bevelPx, 2) * edgeHit * fade * 0.62;
+              if (dRight < bevelPx) dispX -= Math.pow(1 - dRight / bevelPx, 2) * edgeHit * fade * 0.62;
+              if (dTop < bevelPx) dispY += Math.pow(1 - dTop / bevelPx, 2) * edgeHit * fade * 0.62;
+              if (dBot < bevelPx) dispY -= Math.pow(1 - dBot / bevelPx, 2) * edgeHit * fade * 0.62;
+              mask = Math.max(mask, Math.min(1, bEnv * 1.75));
+            }
           }
         }
 
-        const clampedX = Math.max(-1, Math.min(1, dispX));
-        const clampedY = Math.max(-1, Math.min(1, dispY));
-        data[idx++] = Math.round(128 + clampedX * 127);
-        data[idx++] = Math.round(128 + clampedY * 127);
+        const cxOut = Math.tanh(dispX * 1.1);
+        const cyOut = Math.tanh(dispY * 1.1);
+        data[idx++] = Math.round(128 + cxOut * 127);
+        data[idx++] = Math.round(128 + cyOut * 127);
         data[idx++] = Math.round(Math.max(0, Math.min(1, mask)) * 255);
         data[idx++] = 255;
       }
@@ -1090,192 +1180,227 @@
     lensFeImg.setAttribute('href', dataUrl);
     try { lensFeImg.setAttributeNS(XLINK_NS, 'xlink:href', dataUrl); } catch {}
 
-    // Layer 3: Exact RGB channel separation: Green = 1.00x, Red = +8% (1.08x), Blue = -8% (0.92x)
-    const gScale = peakScale;
-    const rScale = peakScale * 1.08;
-    const bScale = peakScale * 0.92;
-    lensDispG.setAttribute('scale', gScale.toFixed(2));
-    lensDispR.setAttribute('scale', rScale.toFixed(2));
-    lensDispB.setAttribute('scale', bScale.toFixed(2));
+    const shift = Math.max(0, Math.min(0.10, SEND_WAVE_CONFIG.chromaticShift));
+    lensDispG.setAttribute('scale', peakScale.toFixed(2));
+    lensDispR.setAttribute('scale', (peakScale * (1 + shift)).toFixed(2));
+    lensDispB.setAttribute('scale', (peakScale * (1 - shift)).toFixed(2));
   };
 
-  // Draw localized specular reflection along content-pane borders & dividers as ring crosses them
-  const drawBorderReflections = (wave, radius, ringW, fadeEnv, isLight, intScale) => {
-    const segs = wave.borders;
-    if (!segs || !segs.length) return;
-    const [cLead, cMid] = wave.colors;
-    // Layer 6: Darker mode specular reflection is intentionally weaker
-    const baseStrength = isLight ? 0.56 : 0.21 * intScale;
-    const hitBand = ringW * 0.88;
-
-    fxCtx.save();
-    fxCtx.globalCompositeOperation = isLight ? 'screen' : 'lighter';
-    fxCtx.lineCap = 'round';
-
-    for (let i = 0; i < segs.length; i++) {
-      const seg = segs[i];
-      const vx = seg.x2 - seg.x1;
-      const vy = seg.y2 - seg.y1;
-      const lenSq = vx * vx + vy * vy;
-      if (lenSq < 16) continue;
-
-      // Closest point on segment to wave origin
-      const tProj = Math.max(0, Math.min(1, ((wave.ox - seg.x1) * vx + (wave.oy - seg.y1) * vy) / lenSq));
-      const qx = seg.x1 + vx * tProj;
-      const qy = seg.y1 + vy * tProj;
-      const minD = Math.hypot(qx - wave.ox, qy - wave.oy);
-      const d1 = Math.hypot(seg.x1 - wave.ox, seg.y1 - wave.oy);
-      const d2 = Math.hypot(seg.x2 - wave.ox, seg.y2 - wave.oy);
-      const maxD = Math.max(d1, d2);
-
-      if (radius + hitBand < minD || radius - hitBand > maxD) continue;
-
-      // Locate intersection highlight point(s) along the segment
-      const hitDist = Math.abs(minD - radius);
-      const len = Math.sqrt(lenSq);
-      const ux = vx / len;
-      const uy = vy / len;
-
-      const drawGlintAt = (gx, gy, env) => {
-        const a = env * fadeEnv * baseStrength * seg.weight;
-        if (a < 0.015) return;
-        const halfSpan = Math.min(len * 0.5, 58 + ringW * 0.35);
-        const ax = gx - ux * halfSpan;
-        const ay = gy - uy * halfSpan;
-        const bx = gx + ux * halfSpan;
-        const by = gy + uy * halfSpan;
-        const grad = fxCtx.createLinearGradient(ax, ay, bx, by);
-        grad.addColorStop(0, rgba(cMid, 0));
-        grad.addColorStop(0.35, rgba(cLead, a * 0.72));
-        grad.addColorStop(0.50, isLight ? `rgba(255,255,255,${Math.min(0.85, a * 1.25).toFixed(4)})` : rgba(cLead, Math.min(0.45, a * 1.15)));
-        grad.addColorStop(0.65, rgba(cLead, a * 0.72));
-        grad.addColorStop(1, rgba(cMid, 0));
-        fxCtx.strokeStyle = grad;
-        fxCtx.lineWidth = isLight ? 1.8 : 1.25;
-        fxCtx.beginPath();
-        fxCtx.moveTo(ax, ay);
-        fxCtx.lineTo(bx, by);
-        fxCtx.stroke();
-      };
-
-      if (radius >= minD) {
-        const offset = Math.sqrt(Math.max(0, radius * radius - minD * minD));
-        const pPlus = tProj * len + offset;
-        const pMinus = tProj * len - offset;
-        if (pPlus >= 0 && pPlus <= len) {
-          drawGlintAt(seg.x1 + ux * pPlus, seg.y1 + uy * pPlus, 1.0);
-        }
-        if (offset > 14 && pMinus >= 0 && pMinus <= len) {
-          drawGlintAt(seg.x1 + ux * pMinus, seg.y1 + uy * pMinus, 1.0);
-        }
-      } else if (hitDist < hitBand) {
-        const env = Math.cos((hitDist / hitBand) * Math.PI * 0.5);
-        drawGlintAt(qx, qy, env);
-      }
-    }
-    fxCtx.restore();
-  };
-
-  // Draw subtle chamfered glass-bevel edge sheen strictly inside content pane when ring reaches edges
-  const drawEdgeBevelSheen = (wave, radius, ringW, fadeEnv, isLight, intScale) => {
-    const { rect, ox, oy } = wave;
-    const [c0, c1] = wave.colors;
-    const bevelBand = ringW * 1.25;
-    const bevelW = 16;
-    const alphaScale = (isLight ? 0.24 : 0.20 * intScale) * fadeEnv;
-    if (alphaScale < 0.01) return;
+  // Soft beveled glass edge bloom along the 4 viewport walls as the rounded-rect wave reaches them
+  const drawViewportEdgeBloom = (wave, exp, bandW, fadeEnv, isLight, opMul) => {
+    const fw = window.innerWidth;
+    const fh = window.innerHeight;
+    const { boxL, boxT, boxW, boxH, pal } = wave;
+    const edgeW = SEND_WAVE_CONFIG.edgeGlowWidth;
+    const hitSpan = bandW * 1.35;
+    const baseA = (isLight ? 0.22 : 0.34) * fadeEnv * opMul;
+    if (baseA < 0.012) return;
 
     fxCtx.save();
     fxCtx.globalCompositeOperation = isLight ? 'multiply' : 'screen';
 
-    // Top edge
-    const dTop = Math.abs(oy - rect.top);
-    if (Math.abs(radius - dTop) < bevelBand) {
-      const hit = Math.cos(((radius - dTop) / bevelBand) * Math.PI * 0.5);
-      const g = fxCtx.createLinearGradient(0, rect.top, 0, rect.top + bevelW);
-      g.addColorStop(0, rgba(c0, alphaScale * hit));
-      g.addColorStop(1, rgba(c1, 0));
+    const dLeft = Math.max(0, boxL);
+    const hitL = Math.exp(-Math.pow((exp - dLeft) / hitSpan, 2));
+    if (hitL > 0.04) {
+      const a = baseA * hitL;
+      const g = fxCtx.createLinearGradient(0, 0, edgeW * 1.6, 0);
+      g.addColorStop(0, rgba(pal.edge, a));
+      g.addColorStop(0.42, rgba(pal.mid, a * 0.45));
+      g.addColorStop(1, rgba(pal.inner, 0));
       fxCtx.fillStyle = g;
-      fxCtx.fillRect(rect.left, rect.top, rect.width, bevelW);
+      fxCtx.fillRect(0, 0, edgeW * 1.6, fh);
     }
-    // Bottom edge
-    const dBot = Math.abs(rect.top + rect.height - oy);
-    if (Math.abs(radius - dBot) < bevelBand) {
-      const hit = Math.cos(((radius - dBot) / bevelBand) * Math.PI * 0.5);
-      const g = fxCtx.createLinearGradient(0, rect.top + rect.height, 0, rect.top + rect.height - bevelW);
-      g.addColorStop(0, rgba(c0, alphaScale * hit));
-      g.addColorStop(1, rgba(c1, 0));
+
+    const dRight = Math.max(0, fw - (boxL + boxW));
+    const hitR = Math.exp(-Math.pow((exp - dRight) / hitSpan, 2));
+    if (hitR > 0.04) {
+      const a = baseA * hitR;
+      const g = fxCtx.createLinearGradient(fw, 0, fw - edgeW * 1.6, 0);
+      g.addColorStop(0, rgba(pal.edge, a));
+      g.addColorStop(0.42, rgba(pal.mid, a * 0.45));
+      g.addColorStop(1, rgba(pal.inner, 0));
       fxCtx.fillStyle = g;
-      fxCtx.fillRect(rect.left, rect.top + rect.height - bevelW, rect.width, bevelW);
+      fxCtx.fillRect(fw - edgeW * 1.6, 0, edgeW * 1.6, fh);
     }
-    // Left edge
-    const dLeft = Math.abs(ox - rect.left);
-    if (Math.abs(radius - dLeft) < bevelBand) {
-      const hit = Math.cos(((radius - dLeft) / bevelBand) * Math.PI * 0.5);
-      const g = fxCtx.createLinearGradient(rect.left, 0, rect.left + bevelW, 0);
-      g.addColorStop(0, rgba(c0, alphaScale * hit));
-      g.addColorStop(1, rgba(c1, 0));
+
+    const dTop = Math.max(0, boxT);
+    const hitT = Math.exp(-Math.pow((exp - dTop) / hitSpan, 2));
+    if (hitT > 0.04) {
+      const a = baseA * hitT * 0.94;
+      const g = fxCtx.createLinearGradient(0, 0, 0, edgeW * 1.35);
+      g.addColorStop(0, rgba(pal.outer, a));
+      g.addColorStop(0.45, rgba(pal.mid, a * 0.42));
+      g.addColorStop(1, rgba(pal.inner, 0));
       fxCtx.fillStyle = g;
-      fxCtx.fillRect(rect.left, rect.top, bevelW, rect.height);
+      fxCtx.fillRect(0, 0, fw, edgeW * 1.35);
     }
-    // Right edge
-    const dRight = Math.abs(rect.left + rect.width - ox);
-    if (Math.abs(radius - dRight) < bevelBand) {
-      const hit = Math.cos(((radius - dRight) / bevelBand) * Math.PI * 0.5);
-      const g = fxCtx.createLinearGradient(rect.left + rect.width, 0, rect.left + rect.width - bevelW, 0);
-      g.addColorStop(0, rgba(c0, alphaScale * hit));
-      g.addColorStop(1, rgba(c1, 0));
+
+    const dBot = Math.max(0, fh - (boxT + boxH));
+    const hitB = Math.exp(-Math.pow((exp - dBot * 1.8) / (hitSpan * 1.25), 2));
+    if (hitB > 0.04) {
+      const a = baseA * hitB * 0.72;
+      const g = fxCtx.createLinearGradient(0, fh, 0, fh - edgeW * 1.35);
+      g.addColorStop(0, rgba(pal.inner, a));
+      g.addColorStop(0.5, rgba(pal.mid, a * 0.36));
+      g.addColorStop(1, rgba(pal.outer, 0));
       fxCtx.fillStyle = g;
-      fxCtx.fillRect(rect.left + rect.width - bevelW, rect.top, bevelW, rect.height);
+      fxCtx.fillRect(0, fh - edgeW * 1.35, fw, edgeW * 1.35);
     }
 
     fxCtx.restore();
   };
 
+  // Subtle card-border specular glint as the expanding rounded-rect wavefront passes over horizontal borders
+  const drawBorderCaustics = (wave, exp, bandW, fadeEnv, isLight, opMul) => {
+    const segs = wave.borders;
+    if (!segs || !segs.length) return;
+    const hitBand = bandW * 0.58;
+    const baseA = (isLight ? 0.28 : 0.22) * fadeEnv * opMul;
+    if (baseA < 0.012) return;
+
+    fxCtx.save();
+    fxCtx.globalCompositeOperation = isLight ? 'screen' : 'lighter';
+    fxCtx.lineCap = 'round';
+    const { boxCx, boxCy, hw, hh, boxR, pal } = wave;
+    const pearl = isLight ? [255, 255, 255] : pal.crest;
+
+    for (let i = 0; i < segs.length; i++) {
+      const seg = segs[i];
+      const midX = (seg.x1 + seg.x2) * 0.5;
+      const { sd } = evalRoundedBoxSdf(midX, seg.y, boxCx, boxCy, hw, hh, boxR);
+      const diff = Math.abs(sd - exp);
+      if (diff >= hitBand) continue;
+      const env = Math.cos((diff / hitBand) * Math.PI * 0.5);
+      const a = env * env * baseA * seg.weight;
+      if (a < 0.012) continue;
+
+      const grad = fxCtx.createLinearGradient(seg.x1, seg.y, seg.x2, seg.y);
+      grad.addColorStop(0, rgba(pal.outer, 0));
+      grad.addColorStop(0.25, rgba(pal.outer, a * 0.62));
+      grad.addColorStop(0.50, rgba(pearl, Math.min(0.52, a * 1.1)));
+      grad.addColorStop(0.75, rgba(pal.edge, a * 0.62));
+      grad.addColorStop(1, rgba(pal.edge, 0));
+      fxCtx.strokeStyle = grad;
+      fxCtx.lineWidth = isLight ? 1.4 : 1.15;
+      fxCtx.beginPath();
+      fxCtx.moveTo(seg.x1, seg.y);
+      fxCtx.lineTo(seg.x2, seg.y);
+      fxCtx.stroke();
+    }
+    fxCtx.restore();
+  };
+
   const triggerSendWave = (originEl = null) => {
-    if (reduceMotion) return;
     const { paneEl, rect } = getContentPaneTarget();
-    const card = originEl || document.querySelector('.surface-composer-card');
-    let ox = rect.left + rect.width * 0.5;
-    let oy = rect.top + rect.height * 0.86;
+    const card = document.querySelector('.surface-composer-card') || originEl;
+    let boxW = Math.min(rect.width * 0.72, 760);
+    let boxH = 108;
+    let boxL = rect.left + (rect.width - boxW) * 0.5;
+    let boxT = rect.top + rect.height - boxH - 18;
+    let boxR = parseFloat(FORMS[currentForm]?.ui?.compRadius) || 20;
+
     if (card && typeof card.getBoundingClientRect === 'function') {
       const br = card.getBoundingClientRect();
-      if (br.width > 16 && br.height > 16) {
-        ox = Math.max(rect.left + 20, Math.min(rect.left + rect.width - 20, br.left + br.width * 0.5));
-        oy = Math.max(rect.top + 20, Math.min(rect.top + rect.height - 20, br.top + br.height * 0.5));
+      if (br.width > 120 && br.height > 32) {
+        boxL = br.left;
+        boxT = br.top;
+        boxW = br.width;
+        boxH = br.height;
+        try {
+          const csR = parseFloat(window.getComputedStyle(card).borderTopLeftRadius);
+          if (Number.isFinite(csR) && csR > 4) boxR = csR;
+        } catch {}
       }
     }
 
-    const localCx = ox - rect.left;
-    const localCy = oy - rect.top;
-    const maxR = Math.max(
-      Math.hypot(localCx, localCy),
-      Math.hypot(rect.width - localCx, localCy),
-      Math.hypot(localCx, rect.height - localCy),
-      Math.hypot(rect.width - localCx, rect.height - localCy)
-    ) + 72;
+    const isLight = detectLightMode();
+    const basePal = SEND_WAVE_PALETTES[currentForm] || SEND_WAVE_PALETTES.prism;
+    const pal = isLight
+      ? {
+          outer: [158, 178, 214],
+          mid:   [134, 158, 206],
+          inner: [112, 142, 194],
+          edge:  [146, 168, 210],
+          crest: [255, 255, 255]
+        }
+      : basePal;
 
-    const cfg = FORMS[currentForm];
-    const colors = cfg.sendRingColors || [cfg.c3, cfg.c1, cfg.c2, cfg.c1];
+    // Graceful degradation for prefers-reduced-motion: subtle rounded-rect rim pulse around composer
+    if (reduceMotion) {
+      if (!SEND_WAVE_CONFIG.reducedMotionPulse) return;
+      sendWaves.push({
+        reduced: true,
+        paneEl,
+        rect,
+        boxL,
+        boxT,
+        boxW,
+        boxH,
+        boxR,
+        pal,
+        elapsed: 0,
+        dur: 0.34
+      });
+      return;
+    }
 
-    // Keep at most 2 overlapping waves for clean optical clarity
-    if (sendWaves.length >= 2) sendWaves.shift();
+    const fw = window.innerWidth;
+    const fh = window.innerHeight;
+    const maxExpand = Math.max(
+      boxT,
+      boxL,
+      fw - (boxL + boxW),
+      fh - (boxT + boxH)
+    ) + SEND_WAVE_CONFIG.bandWidth * 0.85;
+
+    const dur = Math.max(0.58, Math.min(1.1, SEND_WAVE_CONFIG.durationMs / 1000));
+    const boxCx = boxL + boxW * 0.5;
+    const boxCy = boxT + boxH * 0.5;
+    const hw = boxW * 0.5;
+    const hh = boxH * 0.5;
+
+    // Sparse airy motes seeded evenly along the top edge & upper rounded corners of the composer
+    const moteN = Math.max(0, Math.min(20, Math.round(SEND_WAVE_CONFIG.moteCount)));
+    const motes = Array.from({ length: moteN }, (_, idx) => ({
+      u: ((idx + 0.5) / Math.max(1, moteN)) * 0.92 + 0.04 + (Math.random() - 0.5) * 0.04,
+      lagFrac: 0.04 + Math.random() * 0.14,
+      driftX: (Math.random() - 0.5) * 18,
+      yOff: 10 + Math.random() * 24,
+      r: 0.9 + Math.random() * 1.25,
+      phase: Math.random() * Math.PI * 2,
+      kind: idx % 3
+    }));
+
+    if (sendWaves.length >= SEND_WAVE_CONFIG.maxConcurrent) {
+      sendWaves[0].elapsed = Math.max(sendWaves[0].elapsed, sendWaves[0].dur * 0.76);
+    }
+
     sendWaves.push({
-      form: currentForm,
-      colors,
+      reduced: false,
       paneEl,
       rect,
-      ox,
-      oy,
-      localCx,
-      localCy,
-      maxR,
-      progress: 0,
-      dur: currentForm === 'kinetic' ? 0.82 : (currentForm === 'ethereal' ? 1.05 : 0.92),
+      boxL,
+      boxT,
+      boxW,
+      boxH,
+      boxR,
+      boxCx,
+      boxCy,
+      hw,
+      hh,
+      localCx: boxCx - rect.left,
+      localCy: boxCy - rect.top,
+      maxExpand,
+      pal,
+      motes,
+      elapsed: 0,
+      dur,
+      bodyLag: SEND_WAVE_CONFIG.bodyPhaseLagMs / 1000,
+      wakeLag: SEND_WAVE_CONFIG.wakePhaseLagMs / 1000,
       borders: capturePaneBorders(paneEl, rect)
     });
 
-    if (paneEl && ensureLensFilter()) {
+    if (paneEl && SEND_WAVE_CONFIG.refractionScale > 0.2 && ensureLensFilter()) {
       if (activeLensTarget !== paneEl) {
         clearLensFilter();
         activeLensTarget = paneEl;
@@ -1286,95 +1411,193 @@
   };
 
   const drawSonaUltAndMarquee = (dt = 0.016) => {
-    fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    const fw = window.innerWidth;
+    const fh = window.innerHeight;
+    fxCtx.clearRect(0, 0, fw, fh);
     if (!sendWaves.length) {
       if (activeLensTarget) clearLensFilter();
       return;
     }
 
     const isLight = detectLightMode();
-    const preset = INTENSITY_PRESETS[currentIntensity] || INTENSITY_PRESETS.office;
-    const intScale = preset.auraScale || 1.0;
-
-    // Render every active wave's visual rings + edge bevel + border reflections clipped strictly to content pane
-    let leadWave = null;
-    let leadRadius = 0;
-    let leadRingW = 72;
-    let leadFade = 0;
+    const opMul = Math.max(0.1, Math.min(1.6, SEND_WAVE_CONFIG.opacity));
+    const cornerGrow = SEND_WAVE_CONFIG.cornerGrowth;
+    const activeLensWaves = [];
+    let lensRect = null;
 
     for (let i = sendWaves.length - 1; i >= 0; i--) {
       const wave = sendWaves[i];
-      wave.progress += dt / wave.dur;
-      if (wave.progress >= 1) {
+      wave.elapsed += dt;
+
+      if (wave.reduced) {
+        const p = wave.elapsed / wave.dur;
+        if (p >= 1) { sendWaves.splice(i, 1); continue; }
+        const env = Math.sin(p * Math.PI) * (1 - p * 0.35);
+        const { boxL, boxT, boxW, boxH, boxR, pal } = wave;
+        fxCtx.save();
+        fxCtx.globalCompositeOperation = isLight ? 'multiply' : 'screen';
+        if ('filter' in fxCtx) fxCtx.filter = 'blur(8px)';
+        fxCtx.strokeStyle = rgba(pal.outer, (isLight ? 0.22 : 0.28) * env * opMul);
+        fxCtx.lineWidth = 6;
+        traceRoundedRect(fxCtx, boxL - 3, boxT - 3, boxW + 6, boxH + 6, boxR + 3);
+        fxCtx.stroke();
+        fxCtx.restore();
+        continue;
+      }
+
+      const totalLife = wave.dur + wave.wakeLag + 0.06;
+      if (wave.elapsed >= totalLife) {
         sendWaves.splice(i, 1);
         continue;
       }
 
-      const p = wave.progress;
-      const ease = 1 - Math.pow(1 - p, 2.55);
-      const radius = 24 + ease * (wave.maxR - 24);
-      const ringW = 58 + ease * 56;
-      const rise = Math.sin(Math.min(1, p * 4.5) * Math.PI * 0.5);
-      const fadeEnv = rise * Math.pow(1 - p, 1.28);
+      const tLead = Math.max(0, Math.min(1, wave.elapsed / wave.dur));
+      const tBody = Math.max(0, Math.min(1, (wave.elapsed - wave.bodyLag) / wave.dur));
+      const tWake = Math.max(0, Math.min(1, (wave.elapsed - wave.wakeLag) / wave.dur));
 
-      // Latest wave drives the live SVG optical lens displacement map
-      if (!leadWave) {
-        leadWave = wave;
-        leadRadius = radius;
-        leadRingW = ringW;
-        leadFade = fadeEnv;
+      const eLead = easeSpatial(tLead);
+      const eBody = easeSpatial(tBody);
+      const eWake = easeSpatial(tWake);
+
+      const leadEnv = tLead < 1 ? Math.sin(Math.min(1, tLead * 5.0) * Math.PI * 0.5) * Math.pow(1 - tLead, 1.18) : 0;
+      const bodyEnv = (wave.elapsed > wave.bodyLag && tBody < 1)
+        ? Math.sin(Math.min(1, tBody * 4.4) * Math.PI * 0.5) * Math.pow(1 - tBody, 1.25)
+        : 0;
+      const wakeEnv = (wave.elapsed > wave.wakeLag && tWake < 1)
+        ? Math.sin(Math.min(1, tWake * 3.6) * Math.PI * 0.5) * Math.pow(1 - tWake, 1.65)
+        : 0;
+
+      const expLead = 2 + eLead * wave.maxExpand;
+      const expBody = eBody * wave.maxExpand;
+      const expWake = eWake * wave.maxExpand;
+      const bandW = SEND_WAVE_CONFIG.bandWidth * (0.68 + 0.50 * eLead);
+      const { boxL, boxT, boxW, boxH, boxR, pal } = wave;
+
+      if (bodyEnv > 0.02 && SEND_WAVE_CONFIG.refractionScale > 0.2) {
+        activeLensWaves.push({ wave, exp: expBody, bandW: bandW * 0.72, fade: bodyEnv });
+        if (!lensRect) lensRect = wave.rect;
       }
 
-      const { rect, ox, oy, colors } = wave;
-      const [c0, c1, c2, c3] = colors;
-
-      fxCtx.save();
-      // Layer 5 strict boundary clip: wave only expands inside the content pane (window frame untouched)
-      fxCtx.beginPath();
-      fxCtx.rect(rect.left, rect.top, rect.width, rect.height);
-      fxCtx.clip();
-
-      // Layer 4: 4-band smooth color ring (light mode = tint via multiply; dark mode = glow via screen)
-      const innerR = Math.max(0, radius - ringW * 1.08);
-      const outerR = radius + ringW * 1.08;
-      const ringAlpha = (isLight ? 0.34 : 0.36 * Math.min(1.22, 0.72 + intScale * 0.36)) * fadeEnv;
-
-      fxCtx.globalCompositeOperation = isLight ? 'multiply' : 'screen';
-      const rg = fxCtx.createRadialGradient(ox, oy, innerR, ox, oy, outerR);
-      rg.addColorStop(0.00, rgba(c3, 0));
-      rg.addColorStop(0.18, rgba(c3, ringAlpha * 0.52));  // Band 4 (inner trail)
-      rg.addColorStop(0.38, rgba(c2, ringAlpha * 0.86));  // Band 3
-      rg.addColorStop(0.58, rgba(c1, ringAlpha * 0.96));  // Band 2
-      rg.addColorStop(0.78, rgba(c0, ringAlpha * 0.78));  // Band 1 (outer lead)
-      rg.addColorStop(0.92, rgba(c0, ringAlpha * 0.24));
-      rg.addColorStop(1.00, rgba(c0, 0));
-
-      fxCtx.fillStyle = rg;
-      fxCtx.fillRect(rect.left, rect.top, rect.width, rect.height);
-
-      // Subtle optical refraction crest shimmer in dark mode (or crisp tint edge in light mode)
-      if (!isLight) {
-        fxCtx.globalCompositeOperation = 'lighter';
-        fxCtx.strokeStyle = rgba(c0, Math.min(0.32, ringAlpha * 0.58));
-        fxCtx.lineWidth = 1.6;
-        fxCtx.beginPath();
-        fxCtx.arc(ox, oy, radius + ringW * 0.14, 0, Math.PI * 2);
+      const strokeExpandedBox = (exp, lineW, style) => {
+        if (exp < -10) return;
+        const rx = boxL - exp;
+        const ry = boxT - exp;
+        const rw = boxW + exp * 2;
+        const rh = boxH + exp * 2;
+        const rr = boxR + Math.max(0, exp) * cornerGrow;
+        fxCtx.strokeStyle = style;
+        fxCtx.lineWidth = lineW;
+        traceRoundedRect(fxCtx, rx, ry, rw, rh, rr);
         fxCtx.stroke();
+      };
+
+      // ── 1. Wide Creamy Multi-Tone Rounded-Rect Aurora Band (0ms lead) ──
+      if (leadEnv > 0.012) {
+        const peakA = (isLight ? 0.22 : 0.30) * leadEnv * opMul;
+
+        // Softly blurred 3-band spectral rounded-rect halo (inner deep -> mid velvet -> outer warm/cyan glow)
+        fxCtx.save();
+        fxCtx.globalCompositeOperation = isLight ? 'multiply' : 'screen';
+        if ('filter' in fxCtx) fxCtx.filter = `blur(${Math.round(18 + eLead * 14)}px)`;
+
+        // Inner trailing indigo/deep wash
+        if (expLead > bandW * 0.22) {
+          strokeExpandedBox(expLead - bandW * 0.28, bandW * 0.44, rgba(pal.inner, peakA * 0.58));
+        }
+        // Core mid velvet band
+        strokeExpandedBox(expLead, bandW * 0.48, rgba(pal.mid, peakA * 0.86));
+        // Outer leading luminous mist
+        strokeExpandedBox(expLead + bandW * 0.24, bandW * 0.40, rgba(pal.outer, peakA * 0.82));
+        fxCtx.restore();
+
+        // Delicate luminous rounded-rect crest rim (echoes the sleek rounded-box top edge from the reference!)
+        fxCtx.save();
+        fxCtx.globalCompositeOperation = isLight ? 'screen' : 'screen';
+        const rx = boxL - expLead;
+        const ry = boxT - expLead;
+        const rw = boxW + expLead * 2;
+        const rh = boxH + expLead * 2;
+        const rr = boxR + expLead * cornerGrow;
+
+        // Soft 5px inner glow under the crest
+        if ('filter' in fxCtx) fxCtx.filter = 'blur(4px)';
+        const glowGrad = fxCtx.createLinearGradient(0, ry, 0, ry + rh);
+        const rimA = (isLight ? 0.42 : 0.38) * leadEnv * opMul;
+        glowGrad.addColorStop(0.00, rgba(pal.crest, rimA * 0.72));
+        glowGrad.addColorStop(0.35, rgba(pal.outer, rimA * 0.48));
+        glowGrad.addColorStop(0.75, rgba(pal.mid,   rimA * 0.24));
+        glowGrad.addColorStop(1.00, rgba(pal.inner, rimA * 0.08));
+        fxCtx.strokeStyle = glowGrad;
+        fxCtx.lineWidth = 4.2;
+        traceRoundedRect(fxCtx, rx, ry, rw, rh, rr);
+        fxCtx.stroke();
+        fxCtx.restore();
+
+        // Ultra-fine 1.25px pearl-tinted rounded-rect edge highlight (stronger at top & rounded shoulders, soft below)
+        fxCtx.save();
+        fxCtx.globalCompositeOperation = 'screen';
+        const crestGrad = fxCtx.createLinearGradient(0, ry, 0, ry + rh);
+        crestGrad.addColorStop(0.00, rgba(pal.crest, Math.min(0.68, rimA * 1.05)));
+        crestGrad.addColorStop(0.30, rgba(pal.outer, rimA * 0.56));
+        crestGrad.addColorStop(0.70, rgba(pal.mid,   rimA * 0.22));
+        crestGrad.addColorStop(1.00, rgba(pal.inner, 0));
+        fxCtx.strokeStyle = crestGrad;
+        fxCtx.lineWidth = 1.25;
+        traceRoundedRect(fxCtx, rx, ry, rw, rh, rr);
+        fxCtx.stroke();
+        fxCtx.restore();
       }
 
-      // Layer 5 subtle glass-bevel edge sheen inside pane bounds
-      drawEdgeBevelSheen(wave, radius, ringW, fadeEnv, isLight, intScale);
+      // ── 2. Beveled Glass Viewport-Edge Bloom & Card Border Caustics (+36ms body phase) ──
+      if (bodyEnv > 0.015) {
+        drawViewportEdgeBloom(wave, expBody, bandW, bodyEnv, isLight, opMul);
+        drawBorderCaustics(wave, expBody, bandW, bodyEnv, isLight, opMul);
+      }
 
-      // Layer 6 localized border & divider specular reflection
-      drawBorderReflections(wave, radius, ringW, fadeEnv, isLight, intScale);
-
-      fxCtx.restore();
+      // ── 3. Sparse Airy Stardust Trailing Along the Rounded-Rect Top Edge (+58ms wake phase) ──
+      if (wakeEnv > 0.015 && wave.motes.length) {
+        fxCtx.save();
+        fxCtx.globalCompositeOperation = isLight ? 'source-over' : 'screen';
+        const wakeL = boxL - expWake;
+        const wakeW = boxW + expWake * 2;
+        const wakeTop = boxT - expWake;
+        const wakeR = Math.min(boxR + expWake * cornerGrow, wakeW * 0.45);
+        for (let m = 0; m < wave.motes.length; m++) {
+          const mt = wave.motes[m];
+          const mp = Math.max(0, Math.min(1, tWake - mt.lagFrac));
+          if (mp <= 0.02 || mp >= 0.96) continue;
+          const mEnv = Math.sin(mp * Math.PI) * Math.pow(1 - mp, 0.85);
+          const mx = wakeL + mt.u * wakeW + mt.driftX * mp;
+          // Follow rounded upper-corner curve subtly near left/right shoulders
+          const distFromEdge = Math.min(mx - wakeL, wakeL + wakeW - mx);
+          let cornerDrop = 0;
+          if (distFromEdge < wakeR) {
+            const dx = wakeR - distFromEdge;
+            cornerDrop = wakeR - Math.sqrt(Math.max(0, wakeR * wakeR - dx * dx));
+          }
+          const my = wakeTop + cornerDrop + mt.yOff * (0.4 + 0.6 * mp);
+          const twinkle = 0.55 + 0.45 * Math.sin(wave.elapsed * 8.5 + mt.phase);
+          const ma = (isLight ? 0.22 : 0.28) * mEnv * twinkle * opMul;
+          if (ma < 0.015) continue;
+          const col = mt.kind === 0 ? pal.outer : (mt.kind === 1 ? pal.edge : pal.crest);
+          const mg = fxCtx.createRadialGradient(mx, my, 0, mx, my, mt.r * 2.8);
+          mg.addColorStop(0, rgba(col, ma));
+          mg.addColorStop(0.45, rgba(col, ma * 0.35));
+          mg.addColorStop(1, rgba(col, 0));
+          fxCtx.fillStyle = mg;
+          fxCtx.beginPath();
+          fxCtx.arc(mx, my, mt.r * 2.8, 0, Math.PI * 2);
+          fxCtx.fill();
+        }
+        fxCtx.restore();
+      }
     }
 
-    if (leadWave && activeLensTarget) {
-      // Peak displacement kept crisp & readable (~14–21px depending on intensity gear)
-      const peakScale = (14 + 6 * Math.min(1.2, intScale)) * leadFade;
-      updateLensDisplacementMap(leadWave, leadRadius, leadRingW, leadFade, peakScale);
+    // Update rounded-rectangle SDF spatial medium distortion map (or cleanly remove SVG filter once idle)
+    if (activeLensWaves.length && activeLensTarget && lensRect) {
+      const maxFade = Math.max(...activeLensWaves.map((item) => item.fade));
+      const peakScale = SEND_WAVE_CONFIG.refractionScale * (0.42 + 0.58 * maxFade);
+      updateRoundedRectLensMap(activeLensWaves, lensRect, peakScale);
     } else if (activeLensTarget) {
       clearLensFilter();
     }
@@ -2569,8 +2792,19 @@
     triggerSendWave(originEl) {
       triggerSendWave(originEl || null);
     },
+    setSendWaveConfig(patch) {
+      if (patch && typeof patch === 'object') {
+        for (const k of Object.keys(SEND_WAVE_CONFIG)) {
+          if (k in patch) SEND_WAVE_CONFIG[k] = patch[k];
+        }
+      }
+      return { ...SEND_WAVE_CONFIG };
+    },
+    getSendWaveConfig() {
+      return { ...SEND_WAVE_CONFIG };
+    },
     getState() {
-      return { form: currentForm, intensity: currentIntensity, soundOn };
+      return { form: currentForm, intensity: currentIntensity, soundOn, sendWaveConfig: { ...SEND_WAVE_CONFIG } };
     },
     destroy() {
       destroyed = true;
